@@ -2679,3 +2679,20 @@ if (scatterDemo) {
     scatterDemo.tooltip = (event.target as HTMLInputElement).checked;
   });
 }
+
+const searchFieldDemo = document.getElementById("search-field-demo");
+const searchFieldResults = document.getElementById("search-field-results");
+if (searchFieldDemo && searchFieldResults) {
+  const fruit = ["Apple", "Apricot", "Banana", "Blueberry", "Cherry", "Mango", "Orange"];
+  const renderFruit = (query: string) => {
+    searchFieldResults.replaceChildren(
+      ...fruit
+        .filter((name) => name.toLowerCase().includes(query.trim().toLowerCase()))
+        .map((name) => Object.assign(document.createElement("li"), { textContent: name })),
+    );
+  };
+  searchFieldDemo.addEventListener("input", (event) =>
+    renderFruit((event as CustomEvent<{ value: string }>).detail.value),
+  );
+  renderFruit("");
+}

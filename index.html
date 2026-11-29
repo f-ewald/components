@@ -109,6 +109,7 @@
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#scroll-dots">scroll-dots</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#scroll-to-bottom">scroll-to-bottom</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#scroll-to-top">scroll-to-top</a>
+          <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#search-field">search-field</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#skip-link">skip-link</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#slide-panel">slide-panel</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#spec-list">spec-list</a>
@@ -3999,6 +4000,29 @@ el.addEventListener("change", (e) =&gt; console.log(e.detail.value));</code></pr
           <pre class="usage mt-4"><code>import "@f-ewald/components/scroll-to-top.js";
 
 &lt;scroll-to-top&gt;&lt;/scroll-to-top&gt;</code></pre>
+        </section>
+
+        <section id="search-field" class="scroll-mt-8 border-b border-slate-100 py-10" data-testid="section-search-field">
+          <h3 class="text-xl font-semibold text-slate-900"><a class="hover:underline" href="#search-field">search-field</a></h3>
+          <p class="mt-1 text-sm text-slate-500">
+            Inline search box for filtering a list that is already on the page. No dropdown,
+            no minimum length, no debounce: every keystroke fires <code>input</code> with
+            <code>detail.value</code>. The ✕ button or <kbd>Escape</kbd> clears it and keeps focus.
+          </p>
+          <div class="mt-6 demo-example rounded-lg border border-slate-200 p-6">
+            <search-field id="search-field-demo" data-testid="search-field-demo" placeholder="Filter fruit…" label="Filter fruit"></search-field>
+            <search-field id="search-field-lg-demo" data-testid="search-field-lg-demo" class="mt-4" size="lg" placeholder="Search the catalog…" label="Search the catalog"></search-field>
+            <ul id="search-field-results" data-testid="search-field-results" class="mt-3 text-sm text-slate-600"></ul>
+          </div>
+          <pre class="usage mt-4"><code>import "@f-ewald/components/search-field.js";
+
+&lt;search-field placeholder="Filter fruit…" label="Filter fruit"&gt;&lt;/search-field&gt;
+&lt;search-field size="lg" placeholder="Search the catalog…"&gt;&lt;/search-field&gt;
+&lt;script type="module"&gt;
+  document.querySelector("search-field").addEventListener("input", (e) =&gt; {
+    render(items.filter((item) =&gt; item.includes(e.detail.value.toLowerCase())));
+  });
+&lt;/script&gt;</code></pre>
         </section>
 
         <section id="skip-link" class="scroll-mt-8 border-b border-slate-100 py-10" data-testid="section-skip-link">

@@ -17924,6 +17924,14 @@
         },
         {
           "kind": "js",
+          "name": "SearchField",
+          "declaration": {
+            "name": "SearchField",
+            "module": "./search-field.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "SkipLink",
           "declaration": {
             "name": "SkipLink",
@@ -28437,6 +28445,234 @@
           "declaration": {
             "name": "ScrollToTop",
             "module": "src/scroll-to-top.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/search-field.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Inline search box for filtering content already on the page as the user\ntypes: a native `<input type=\"search\">` with a leading magnifying glass and\na trailing clear button. Unlike `autocomplete-input` it has no dropdown, no\nminimum length and no debounce — every keystroke fires `input`, so a\nconsumer can re-filter a local list immediately.\n\nClearing (the ✕ button or `Escape`) empties the field, fires `input` with\nan empty value, and keeps focus in the field.",
+          "name": "SearchField",
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Current query text.",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Search…\"",
+              "description": "Placeholder text shown when empty.",
+              "attribute": "placeholder"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Search\"",
+              "description": "Accessible name for the input (there is no visible label).",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "clearLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Clear search\"",
+              "description": "Accessible name for the clear button.",
+              "attribute": "clear-label"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "\"md\" | \"lg\""
+              },
+              "default": "\"md\"",
+              "description": "`lg` for a prominent, page-level search (3rem tall, larger text); `md` (default) matches other form fields.",
+              "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "_input",
+              "type": {
+                "text": "HTMLInputElement"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Moves focus into the search input."
+            },
+            {
+              "kind": "method",
+              "name": "_emit",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "_onInput",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_onKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_clear",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fires on every keystroke and on clear; detail: { value: string }."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Current query text.",
+              "fieldName": "value"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Search…\"",
+              "description": "Placeholder text shown when empty.",
+              "fieldName": "placeholder"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Search\"",
+              "description": "Accessible name for the input (there is no visible label).",
+              "fieldName": "label"
+            },
+            {
+              "name": "clear-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Clear search\"",
+              "description": "Accessible name for the clear button.",
+              "fieldName": "clearLabel"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "\"md\" | \"lg\""
+              },
+              "default": "\"md\"",
+              "description": "`lg` for a prominent, page-level search (3rem tall, larger text); `md` (default) matches other form fields.",
+              "fieldName": "size"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "search-field",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SearchField",
+          "declaration": {
+            "name": "SearchField",
+            "module": "src/search-field.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "search-field",
+          "declaration": {
+            "name": "SearchField",
+            "module": "src/search-field.ts"
           }
         }
       ]

@@ -955,6 +955,12 @@ See the [changelog](#markdown-view) for details.\`;
     { name: "attrs", dependents: 87 },
   ];
 </script>`,
+  "search-field": `<search-field placeholder="Filter fruit…" label="Filter fruit"></search-field>
+<script type="module">
+  document.querySelector("search-field").addEventListener("input", (e) => {
+    render(items.filter((item) => item.includes(e.detail.value.toLowerCase())));
+  });
+</script>`,
   "text-area": `<form-field floating-label label="Description">
   <text-area placeholder="Describe the issue…" rows="4"></text-area>
 </form-field>

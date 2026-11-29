@@ -2885,6 +2885,33 @@ Example:
 <scroll-to-top></scroll-to-top>
 ```
 
+## <search-field>
+
+Inline search box for filtering content already on the page as the user
+types: a native `<input type="search">` with a leading magnifying glass and
+a trailing clear button. Unlike `autocomplete-input` it has no dropdown, no
+minimum length and no debounce — every keystroke fires `input`, so a
+consumer can re-filter a local list immediately.
+
+Clearing (the ✕ button or `Escape`) empties the field, fires `input` with
+an empty value, and keeps focus in the field.
+
+Import: `import "@f-ewald/components/search-field.js";`
+
+Properties: `value` (attribute `value`) : string, default ""; `placeholder` (attribute `placeholder`) : string, default "Search…"; `label` (attribute `label`) : string, default "Search"; `clearLabel` (attribute `clear-label`) : string, default "Clear search"; `size` (attribute `size`) : "md" | "lg", default "md"
+Events: `input`
+CSS custom properties: `--ui-border`, `--ui-border-width`, `--ui-focus-ring`, `--ui-font`, `--ui-font-size`, `--ui-font-size-lg`, `--ui-line-height-tight`, `--ui-primary`, `--ui-radius`, `--ui-radius-sm`, `--ui-surface`, `--ui-surface-muted`, `--ui-text`, `--ui-text-muted`
+
+Example:
+```html
+<search-field placeholder="Filter fruit…" label="Filter fruit"></search-field>
+<script type="module">
+  document.querySelector("search-field").addEventListener("input", (e) => {
+    render(items.filter((item) => item.includes(e.detail.value.toLowerCase())));
+  });
+</script>
+```
+
 ## <skip-link>
 
 "Skip to main content" bypass link — the package's first pure

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New `<search-field>` (1.54.0): inline search box for filtering content already on the page — a native
+  `<input type="search">` with a leading magnifying glass and a clear button. No dropdown, minimum length, or
+  debounce: every keystroke fires `input` with `detail.value`; the clear button or `Escape` empties it and keeps
+  focus. `size="lg"` renders a prominent 3rem page-level variant.
+
 - Fixed component lifecycle edge cases (1.53.2): `fan-chart` now shows “No data” when a fixed x range contains no points;
   `percent-bar-chart`, `distribution-chart`, and `dag-graph` resume responsive measurement after being reattached;
   `form-field` restores native/delegated floating-label wiring after reattach; and `toast-notification` drops expired
