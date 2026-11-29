@@ -130,6 +130,7 @@ import "@f-ewald/components/roman-numeral.js";
 | `<scroll-dots>` | [API reference](https://f-ewald.github.io/components/docs/scroll-dots.html) |
 | `<scroll-to-bottom>` | [API reference](https://f-ewald.github.io/components/docs/scroll-to-bottom.html) |
 | `<scroll-to-top>` | [API reference](https://f-ewald.github.io/components/docs/scroll-to-top.html) |
+| `<search-field>` | [API reference](https://f-ewald.github.io/components/docs/search-field.html) |
 | `<skip-link>` | [API reference](https://f-ewald.github.io/components/docs/skip-link.html) |
 | `<slide-panel>` | [API reference](https://f-ewald.github.io/components/docs/slide-panel.html) |
 | `<spec-list>` | [API reference](https://f-ewald.github.io/components/docs/spec-list.html) |
