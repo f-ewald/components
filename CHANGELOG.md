@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `dag-graph` & `dag-graph-3d` (1.55.0): added optional `muted` and `dashed` flags to `DagEdge` so secondary or
+  non-critical edges can be drawn faded and/or dashed (matching `DagNode.muted` and `DagNodeKind.dashed`).
+
 - New `<search-field>` (1.54.0): inline search box for filtering content already on the page — a native
   `<input type="search">` with a leading magnifying glass and a clear button. No dropdown, minimum length, or
   debounce: every keystroke fires `input` with `detail.value`; the clear button or `Escape` empties it and keeps

@@ -886,6 +886,12 @@ export class DagGraph3d extends LitElement {
       color: color("--_edge"),
       side: DoubleSide,
     });
+    const mutedMaterial = new MeshBasicMaterial({
+      color: color("--_edge"),
+      side: DoubleSide,
+      transparent: true,
+      opacity: 0.4,
+    });
     const highlightMaterial = new MeshBasicMaterial({
       color: color("--_highlight"),
       side: DoubleSide,
@@ -906,8 +912,8 @@ export class DagGraph3d extends LitElement {
       );
       const weight = weightOf(edge);
       const width = ROAD_WIDTH + (heaviest > 0 && weight ? (weight / heaviest) * ROAD_WEIGHT_WIDTH : 0);
-      const material = edge?.highlighted ? highlightMaterial : edgeMaterial;
-      this._world!.add(new Mesh(ribbon(curve, width, layoutEdge.backward), material));
+      const material = edge?.highlighted ? highlightMaterial : edge?.muted ? mutedMaterial : edgeMaterial;
+      this._world!.add(new Mesh(ribbon(curve, width, layoutEdge.backward || Boolean(edge?.dashed)), material));
       const road: Road = {
         source: layoutEdge.source,
         target: layoutEdge.target,

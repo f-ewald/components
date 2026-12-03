@@ -39,6 +39,10 @@ test.describe("dag-graph", () => {
     await expect(graph.locator(".legend li")).toHaveText(["Service", "Library", "External package", "Unknown"]);
     // The cycle auth-lib → config-lib → metrics-lib → auth-lib is closed by exactly one backward, dashed edge.
     await expect(graph.locator(".edge.backward")).toHaveCount(1);
+    await expect(graph.locator('.edge[data-source="api-gateway"][data-target="legacy-tool"]')).toHaveClass(/muted/);
+    await expect(graph.locator('.edge[data-source="api-gateway"][data-target="legacy-tool"]')).toHaveClass(/dashed/);
+    await expect(graph.locator('.edge[data-source="api-gateway"][data-target="legacy-tool"]')).toHaveCSS("opacity", "0.55");
+    await expect(graph.locator('.edge[data-source="api-gateway"][data-target="legacy-tool"]')).toHaveCSS("stroke-dasharray", "4px, 3px");
     await expect(graph.locator('.node[data-id="requests"]')).toHaveClass(/dashed/);
     await expect(graph.locator('.node[data-id="legacy-tool"]')).toHaveClass(/muted/);
     await expect(graph.locator('.node[data-id="api-gateway"]')).toHaveClass(/selected/);
@@ -206,6 +210,19 @@ test.describe("dag-graph", () => {
     await page.getByTestId("dag-cycle").click();
     await expect(graph.locator(".edge.highlighted")).toHaveCount(3);
     await expect(graph.locator(".node.highlighted")).toHaveCount(3);
+
+    // Highlighting overrides muted edge opacity, and muted edge labels fade too.
+    await graph.evaluate((element: HTMLElement & { edges: Array<Record<string, unknown>> }) => {
+      element.edges = element.edges.map((edge) =>
+        edge.source === "api-gateway" && edge.target === "legacy-tool"
+          ? { ...edge, label: "optional", highlighted: true }
+          : edge,
+      );
+    });
+    await expect(graph.locator('.edge[data-source="api-gateway"][data-target="legacy-tool"]')).toHaveCSS("opacity", "1");
+    await expect(graph.locator('.edge-label[data-source="api-gateway"][data-target="legacy-tool"]')).toHaveClass(/muted/);
+    await page.getByTestId("dag-cycle").click();
+    await page.getByTestId("dag-cycle").click();
 
     const service = graph.locator('.node[data-id="api-gateway"] .icon');
     await expect(service).toHaveCSS("color", "rgb(66, 105, 208)");
