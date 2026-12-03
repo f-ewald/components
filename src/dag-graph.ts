@@ -46,6 +46,10 @@ export interface DagNode {
 export interface DagEdge {
   source: string;
   target: string;
+  /** Draws the edge faded, e.g. for secondary or non-critical connections. */
+  muted?: boolean;
+  /** Draws the edge with a dashed stroke. */
+  dashed?: boolean;
   /** Emphasizes the edge, e.g. as part of a highlighted path or cycle. */
   highlighted?: boolean;
   /**
@@ -95,6 +99,8 @@ interface View {
 interface StyledEdge {
   layout: DagLayoutEdge;
   title: string;
+  muted: boolean;
+  dashed: boolean;
   highlighted: boolean;
   incident: boolean;
   /** Stroke width in pixels, for weighted edges only. */
@@ -132,8 +138,9 @@ const route = line<DagPoint>()
  * focus on the graph, arrow keys pan, `+`/`-` zoom, and `0` fits the graph. Clicking a node, or pressing
  * Enter/Space on it, selects it. A toolbar in the top-right corner offers the `controls` you enable.
  *
- * Edges can carry an optional `label`, drawn midway along the edge, and an optional `weight`, which draws the
- * edge thicker in proportion to the heaviest weight in the graph.
+ * Edges can carry an optional `label`, drawn midway along the edge, an optional `weight`, which draws the
+ * edge thicker in proportion to the heaviest weight in the graph, and `muted`/`dashed` flags for secondary or
+ * non-critical connections.
  *
  * Set `static` to present a fixed picture: the graph is always fitted into view, panning and zooming
  * are off, and the toolbar is hidden; nodes can still be selected.
@@ -266,8 +273,12 @@ export class DagGraph extends LitElement {
         stroke-width: var(--_dag-edge-width, 1px);
         vector-effect: non-scaling-stroke;
       }
-      .edge.backward {
+      .edge.backward,
+      .edge.dashed {
         stroke-dasharray: 4 3;
+      }
+      .edge.muted {
+        opacity: 0.55;
       }
       .edges.emphasis .edge {
         stroke-opacity: 0.08;
@@ -275,10 +286,14 @@ export class DagGraph extends LitElement {
       .edges.emphasis .edge.incident {
         stroke-opacity: 0.9;
       }
+      .edges.emphasis .edge.muted.incident {
+        opacity: 0.75;
+      }
       .edge.highlighted,
       .edges.emphasis .edge.highlighted {
         stroke: var(--dag-highlight-color, var(--ui-danger, #dc2626));
         stroke-opacity: 1;
+        opacity: 1;
         stroke-width: calc(var(--_dag-edge-width, 1px) + 1px);
       }
       .edge-label rect {
@@ -290,6 +305,9 @@ export class DagGraph extends LitElement {
         text-anchor: middle;
         dominant-baseline: central;
         pointer-events: none;
+      }
+      .edge-label.muted {
+        opacity: 0.6;
       }
       .edge-label.highlighted text {
         fill: var(--dag-highlight-color, var(--ui-danger, #dc2626));
@@ -599,6 +617,8 @@ export class DagGraph extends LitElement {
       return {
         layout: edge,
         title,
+        muted: Boolean(input?.muted),
+        dashed: Boolean(input?.dashed),
         highlighted: isHighlighted,
         incident: edge.source === this._hovered || edge.target === this._hovered,
         width,
@@ -630,6 +650,8 @@ export class DagGraph extends LitElement {
     const classes = [
       "edge",
       layout.backward ? "backward" : "",
+      edge.dashed ? "dashed" : "",
+      edge.muted ? "muted" : "",
       edge.highlighted ? "highlighted" : "",
       edge.incident ? "incident" : "",
     ].filter(Boolean).join(" ");
@@ -649,6 +671,7 @@ export class DagGraph extends LitElement {
     if (!label) return nothing;
     const classes = [
       "edge-label",
+      edge.muted ? "muted" : "",
       edge.highlighted ? "highlighted" : "",
       edge.incident ? "incident" : "",
     ].filter(Boolean).join(" ");

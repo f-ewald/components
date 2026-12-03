@@ -1494,8 +1494,9 @@ schedule.addEventListener("change", (e) =&gt; console.log(e.detail.value, schedu
             kind's icon, color, border style, and legend label, and the <code>--dag-*</code> custom properties
             recolor nodes, edges, selection, and highlights. Drag to pan, pinch or Ctrl/&#8984; + wheel to zoom,
             and click a node to select it (keyboard: Tab to a node, Enter; arrows pan, <kbd>+</kbd>/<kbd>-</kbd>
-            zoom, <kbd>0</kbd> fits). Edges take an optional <code>label</code>, drawn midway along the edge, and
-            an optional <code>weight</code>, which draws heavier edges thicker. <code>controls</code> picks the
+            zoom, <kbd>0</kbd> fits). Edges take an optional <code>label</code>, drawn midway along the edge,
+            an optional <code>weight</code>, which draws heavier edges thicker, and <code>muted</code> /
+            <code>dashed</code> flags for secondary or non-critical connections. <code>controls</code> picks the
             toolbar buttons, and <code>static</code> presents a fixed, fitted picture with panning and zooming off.
           </p>
           <div class="mt-6 flex flex-col gap-4 demo-example rounded-lg border border-slate-200 p-6 text-sm">

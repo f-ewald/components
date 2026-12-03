@@ -1617,7 +1617,11 @@ if (dagDemo) {
     ["metrics-lib", "auth-lib"],
     ["http-utils", "requests"],
     ["grpcio", "protobuf"],
-  ].map(([source, target]) => ({ source, target }));
+  ].map(([source, target]) => ({
+    source,
+    target,
+    ...(target === "legacy-tool" ? { muted: true, dashed: true } : {}),
+  }));
   const dagCycle = ["auth-lib", "config-lib", "metrics-lib"];
   const dagCycleEdges = new Set(["auth-lib>config-lib", "config-lib>metrics-lib", "metrics-lib>auth-lib"]);
   // Version pins on the external-package edges, and import counts as weights.
