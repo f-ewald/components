@@ -11,8 +11,8 @@ focus on the graph, arrow keys pan, `+`/`-` zoom, and `0` fits the graph. Clicki
 Enter/Space on it, selects it. A toolbar in the top-right corner offers the `controls` you enable.
 
 Edges can carry an optional `label`, drawn midway along the edge, an optional `weight`, which draws the
-edge thicker in proportion to the heaviest weight in the graph, and `muted`/`dashed` flags for secondary or
-non-critical connections.
+edge thicker in proportion to the heaviest weight in the graph, optional `color` and `tooltip` overrides, and
+`muted`/`dashed` flags for secondary or non-critical connections.
 
 Set `static` to present a fixed picture: the graph is always fitted into view, panning and zooming
 are off, and the toolbar is hidden; nodes can still be selected.

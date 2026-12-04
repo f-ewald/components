@@ -281,6 +281,38 @@ test.describe("dag-graph", () => {
     });
   }
 
+  test("edge color and tooltip customize edge stroke, arrowhead, label, and title", async ({ page }) => {
+    const graph = await openDemo(page);
+    await graph.evaluate((element: HTMLElement & { edges: Array<Record<string, unknown>> }) => {
+      element.edges = element.edges.map((edge) => {
+        if (edge.source === "api-gateway" && edge.target === "auth-lib") {
+          return { ...edge, label: "HARD", color: "#dc2626", tooltip: "api-gateway → auth-lib: HARD (25/25)" };
+        }
+        return edge;
+      });
+    });
+
+    const edge = graph.locator('.edge[data-source="api-gateway"][data-target="auth-lib"]');
+    const label = graph.locator('.edge-label[data-source="api-gateway"][data-target="auth-lib"]');
+    await expect(edge).toHaveClass(/colored/);
+    await expect(edge).toHaveCSS("stroke", "rgb(220, 38, 38)");
+    await expect(edge.locator("title")).toHaveText("api-gateway → auth-lib: HARD (25/25)");
+    await expect(label.locator("text")).toHaveCSS("fill", "rgb(220, 38, 38)");
+    await expect(label.locator("title")).toHaveText("api-gateway → auth-lib: HARD (25/25)");
+    const marker = await edge.getAttribute("marker-end");
+    expect(marker).toBe("url(#arrow-c0)");
+    await expect(graph.locator("#arrow-c0 path")).toHaveCSS("fill", "rgb(220, 38, 38)");
+
+    // Highlighting takes precedence over custom edge color.
+    await graph.evaluate((element: HTMLElement & { edges: Array<Record<string, unknown>> }) => {
+      element.edges = element.edges.map((e) =>
+        e.source === "api-gateway" && e.target === "auth-lib" ? { ...e, highlighted: true } : e,
+      );
+    });
+    await expect(edge).not.toHaveClass(/colored/);
+    await expect(edge).toHaveAttribute("marker-end", "url(#arrow-highlighted)");
+  });
+
   test("shows the empty slot when there are no nodes", async ({ page }) => {
     await page.goto("/#dag-graph");
     const empty = page.locator("#dag-empty");
