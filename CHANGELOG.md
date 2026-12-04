@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `dag-graph` & `dag-graph-3d` (1.56.0): added optional `color` and `tooltip` properties to `DagEdge` for per-edge
+  stroke/arrowhead/label colors (overridden when `highlighted`) and custom hover tooltips.
+
 - `dag-graph` & `dag-graph-3d` (1.55.0): added optional `muted` and `dashed` flags to `DagEdge` so secondary or
   non-critical edges can be drawn faded and/or dashed (matching `DagNode.muted` and `DagNodeKind.dashed`).
 

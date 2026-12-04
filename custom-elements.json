@@ -9505,7 +9505,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Interactive layered drawing of a directed graph — dependencies, pipelines, or any node-link data.\n\nNodes are placed in layers (via dagre) so edges flow left to right (or top to bottom with\n`direction=\"TB\"`); cycles are allowed, and the edges closing them are drawn dashed and point backward.\nEach node is a compact card sized to its label, with an optional icon, color, and border style from\n`kinds`. The whole graph is shown when it fits at a readable zoom; otherwise the selected node is centered at\n100%. Drag to pan; pinch or Ctrl/⌘ + wheel to zoom (a plain wheel scrolls the page). With keyboard\nfocus on the graph, arrow keys pan, `+`/`-` zoom, and `0` fits the graph. Clicking a node, or pressing\nEnter/Space on it, selects it. A toolbar in the top-right corner offers the `controls` you enable.\n\nEdges can carry an optional `label`, drawn midway along the edge, an optional `weight`, which draws the\nedge thicker in proportion to the heaviest weight in the graph, and `muted`/`dashed` flags for secondary or\nnon-critical connections.\n\nSet `static` to present a fixed picture: the graph is always fitted into view, panning and zooming\nare off, and the toolbar is hidden; nodes can still be selected.\n\nColors can be changed with these custom properties: `--dag-node-background`, `--dag-node-text`,\n`--dag-edge-color`, `--dag-selected-color`, and `--dag-highlight-color`; `--dag-graph-height` sets the\nheight (default `24rem`).",
+          "description": "Interactive layered drawing of a directed graph — dependencies, pipelines, or any node-link data.\n\nNodes are placed in layers (via dagre) so edges flow left to right (or top to bottom with\n`direction=\"TB\"`); cycles are allowed, and the edges closing them are drawn dashed and point backward.\nEach node is a compact card sized to its label, with an optional icon, color, and border style from\n`kinds`. The whole graph is shown when it fits at a readable zoom; otherwise the selected node is centered at\n100%. Drag to pan; pinch or Ctrl/⌘ + wheel to zoom (a plain wheel scrolls the page). With keyboard\nfocus on the graph, arrow keys pan, `+`/`-` zoom, and `0` fits the graph. Clicking a node, or pressing\nEnter/Space on it, selects it. A toolbar in the top-right corner offers the `controls` you enable.\n\nEdges can carry an optional `label`, drawn midway along the edge, an optional `weight`, which draws the\nedge thicker in proportion to the heaviest weight in the graph, optional `color` and `tooltip` overrides, and\n`muted`/`dashed` flags for secondary or non-critical connections.\n\nSet `static` to present a fixed picture: the graph is always fitted into view, panning and zooming\nare off, and the toolbar is hidden; nodes can still be selected.\n\nColors can be changed with these custom properties: `--dag-node-background`, `--dag-node-text`,\n`--dag-edge-color`, `--dag-selected-color`, and `--dag-highlight-color`; `--dag-graph-height` sets the\nheight (default `24rem`).",
           "name": "DagGraph",
           "slots": [
             {
@@ -9824,7 +9824,7 @@
             },
             {
               "kind": "method",
-              "name": "_renderWeightedArrows",
+              "name": "_renderCustomArrows",
               "privacy": "private",
               "return": {
                 "type": {
@@ -9839,31 +9839,7 @@
                   }
                 }
               ],
-              "description": "Arrowheads for weighted edges, one per size and color: they grow more slowly than the stroke and sit just\npast the shortened path, so a thick stroke never pokes out beside the arrow's tip."
-            },
-            {
-              "kind": "method",
-              "name": "_arrowId",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "string"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "size",
-                  "type": {
-                    "text": "number"
-                  }
-                },
-                {
-                  "name": "highlighted",
-                  "type": {
-                    "text": "boolean"
-                  }
-                }
-              ]
+              "description": "Arrowheads for weighted and/or custom-colored edges: weighted ones grow more slowly than the stroke and sit just\npast the shortened path, so a thick stroke never pokes out beside the arrow's tip."
             },
             {
               "kind": "method",

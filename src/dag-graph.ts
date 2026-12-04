@@ -52,11 +52,15 @@ export interface DagEdge {
   dashed?: boolean;
   /** Emphasizes the edge, e.g. as part of a highlighted path or cycle. */
   highlighted?: boolean;
+  /** Accent color (any CSS color) for the edge stroke, arrowhead, and label; overridden when `highlighted`. */
+  color?: string;
   /**
    * Text shown midway along the edge, with room reserved for it in the layout; long labels are shortened with an
    * ellipsis (the full text is the tooltip).
    */
   label?: string;
+  /** Custom tooltip text shown on hover for the edge and its label; defaults to `source → target` with label/weight. */
+  tooltip?: string;
   /**
    * Non-negative magnitude, e.g. a call count: the edge is drawn thicker in proportion to the graph's heaviest
    * weight (1px for none, up to 6px), and the weight is added to its tooltip. Other values are ignored.
@@ -103,6 +107,10 @@ interface StyledEdge {
   dashed: boolean;
   highlighted: boolean;
   incident: boolean;
+  /** Custom CSS stroke/arrow/label color, ignored when `highlighted`. */
+  color?: string;
+  /** Marker id in `<defs>` for this edge's arrowhead. */
+  marker: string;
   /** Stroke width in pixels, for weighted edges only. */
   width?: number;
   /** Arrowhead length in layout units, for weighted edges only. */
@@ -139,8 +147,8 @@ const route = line<DagPoint>()
  * Enter/Space on it, selects it. A toolbar in the top-right corner offers the `controls` you enable.
  *
  * Edges can carry an optional `label`, drawn midway along the edge, an optional `weight`, which draws the
- * edge thicker in proportion to the heaviest weight in the graph, and `muted`/`dashed` flags for secondary or
- * non-critical connections.
+ * edge thicker in proportion to the heaviest weight in the graph, optional `color` and `tooltip` overrides, and
+ * `muted`/`dashed` flags for secondary or non-critical connections.
  *
  * Set `static` to present a fixed picture: the graph is always fitted into view, panning and zooming
  * are off, and the toolbar is hidden; nodes can still be selected.
@@ -268,10 +276,13 @@ export class DagGraph extends LitElement {
       }
       .edge {
         fill: none;
-        stroke: var(--dag-edge-color, var(--ui-text-muted, #64748b));
+        stroke: var(--_dag-edge-color, var(--dag-edge-color, var(--ui-text-muted, #64748b)));
         stroke-opacity: 0.45;
         stroke-width: var(--_dag-edge-width, 1px);
         vector-effect: non-scaling-stroke;
+      }
+      .edge.colored {
+        stroke-opacity: 0.78;
       }
       .edge.backward,
       .edge.dashed {
@@ -283,8 +294,14 @@ export class DagGraph extends LitElement {
       .edges.emphasis .edge {
         stroke-opacity: 0.08;
       }
+      .edges.emphasis .edge.colored {
+        stroke-opacity: 0.12;
+      }
       .edges.emphasis .edge.incident {
         stroke-opacity: 0.9;
+      }
+      .edges.emphasis .edge.colored.incident {
+        stroke-opacity: 0.95;
       }
       .edges.emphasis .edge.muted.incident {
         opacity: 0.75;
@@ -306,6 +323,9 @@ export class DagGraph extends LitElement {
         dominant-baseline: central;
         pointer-events: none;
       }
+      .edge-label.colored text {
+        fill: var(--_dag-edge-color, var(--ui-text-muted, #64748b));
+      }
       .edge-label.muted {
         opacity: 0.6;
       }
@@ -322,6 +342,10 @@ export class DagGraph extends LitElement {
       .arrow {
         fill: var(--dag-edge-color, var(--ui-text-muted, #64748b));
         fill-opacity: 0.7;
+      }
+      .arrow.colored {
+        fill: var(--_dag-edge-color, var(--dag-edge-color, var(--ui-text-muted, #64748b)));
+        fill-opacity: 0.85;
       }
       .arrow.highlighted {
         fill: var(--dag-highlight-color, var(--ui-danger, #dc2626));
@@ -521,7 +545,7 @@ export class DagGraph extends LitElement {
               orient="auto">
               <path class="arrow highlighted" d="M0,-4L8,0L0,4Z" />
             </marker>
-            ${this._renderWeightedArrows(edges)}
+            ${this._renderCustomArrows(edges)}
             <linearGradient id="node-fill" x1="0" y1="0" x2="0" y2="1">
               <stop class="gloss-start" offset="0%" />
               <stop class="gloss-end" offset="100%" />
@@ -604,45 +628,70 @@ export class DagGraph extends LitElement {
       return typeof weight === "number" && Number.isFinite(weight) && weight >= 0 ? weight : undefined;
     });
     const heaviest = Math.max(0, ...weighted.map((weight) => weight ?? 0));
+    const colorIds = new Map<string, number>();
+    const colorId = (cssColor: string): number => {
+      const existing = colorIds.get(cssColor);
+      if (existing !== undefined) return existing;
+      const next = colorIds.size;
+      colorIds.set(cssColor, next);
+      return next;
+    };
     return this._layout.edges.map((edge, index) => {
       const input = inputs.get(this._edgeKey(edge));
       const weight = weighted[index];
       const isHighlighted = highlighted.has(this._edgeKey(edge));
+      const color = isHighlighted ? undefined : input?.color?.trim() || undefined;
       const width = weight === undefined
         ? undefined
         : Math.round(2 * (1 + ((MAX_EDGE_WIDTH - 1) * weight) / (heaviest || 1))) / 2;
-      const title = `${names.get(edge.source)} → ${names.get(edge.target)}`
+      const arrow = width === undefined ? undefined : 5 + 2 * (width + (isHighlighted ? 1 : 0));
+      const marker = arrow === undefined
+        ? (isHighlighted ? "arrow-highlighted" : color ? `arrow-c${colorId(color)}` : "arrow")
+        : (isHighlighted
+            ? `arrow-${arrow}-highlighted`
+            : color
+              ? `arrow-${arrow}-c${colorId(color)}`
+              : `arrow-${arrow}`);
+      const defaultTitle = `${names.get(edge.source)} → ${names.get(edge.target)}`
         + (input?.label ? `: ${input.label}` : "")
         + (weight === undefined ? "" : ` (weight ${weight.toLocaleString()})`);
       return {
         layout: edge,
-        title,
+        title: input?.tooltip?.trim() || defaultTitle,
         muted: Boolean(input?.muted),
         dashed: Boolean(input?.dashed),
         highlighted: isHighlighted,
         incident: edge.source === this._hovered || edge.target === this._hovered,
+        color,
+        marker,
         width,
-        arrow: width === undefined ? undefined : 5 + 2 * (width + (isHighlighted ? 1 : 0)),
+        arrow,
       };
     });
   }
 
   /**
-   * Arrowheads for weighted edges, one per size and color: they grow more slowly than the stroke and sit just
+   * Arrowheads for weighted and/or custom-colored edges: weighted ones grow more slowly than the stroke and sit just
    * past the shortened path, so a thick stroke never pokes out beside the arrow's tip.
    */
-  private _renderWeightedArrows(edges: StyledEdge[]): SVGTemplateResult[] {
-    const sizes = new Map<string, { size: number; highlighted: boolean }>();
-    for (const { arrow, highlighted } of edges) {
-      if (arrow !== undefined) sizes.set(this._arrowId(arrow, highlighted), { size: arrow, highlighted });
+  private _renderCustomArrows(edges: StyledEdge[]): SVGTemplateResult[] {
+    const markers = new Map<string, { size?: number; highlighted: boolean; color?: string }>();
+    for (const { marker, arrow, highlighted, color } of edges) {
+      if (arrow !== undefined || color !== undefined) {
+        markers.set(marker, { size: arrow, highlighted, color });
+      }
     }
-    return [...sizes].map(([id, { size, highlighted }]) => svg`<marker id=${id} viewBox="0 -4 8 8" refX="0"
-      refY="0" markerUnits="userSpaceOnUse" markerWidth=${size} markerHeight=${size} orient="auto">
-      <path class="arrow ${highlighted ? "highlighted" : ""}" d="M0,-4L8,0L0,4Z" /></marker>`);
-  }
-
-  private _arrowId(size: number, highlighted: boolean): string {
-    return `arrow-${size}${highlighted ? "-highlighted" : ""}`;
+    return [...markers].map(([id, { size, highlighted, color }]) => {
+      const classes = ["arrow", highlighted ? "highlighted" : color ? "colored" : ""].filter(Boolean).join(" ");
+      const style = color ? `--_dag-edge-color: ${color}` : nothing;
+      if (size === undefined) {
+        return svg`<marker id=${id} viewBox="0 -4 8 8" refX="8" refY="0" markerWidth="7" markerHeight="7"
+          orient="auto"><path class=${classes} style=${style} d="M0,-4L8,0L0,4Z" /></marker>`;
+      }
+      return svg`<marker id=${id} viewBox="0 -4 8 8" refX="0" refY="0" markerUnits="userSpaceOnUse"
+        markerWidth=${size} markerHeight=${size} orient="auto">
+        <path class=${classes} style=${style} d="M0,-4L8,0L0,4Z" /></marker>`;
+    });
   }
 
   private _renderEdge(edge: StyledEdge): SVGTemplateResult {
@@ -652,16 +701,18 @@ export class DagGraph extends LitElement {
       layout.backward ? "backward" : "",
       edge.dashed ? "dashed" : "",
       edge.muted ? "muted" : "",
+      edge.color ? "colored" : "",
       edge.highlighted ? "highlighted" : "",
       edge.incident ? "incident" : "",
     ].filter(Boolean).join(" ");
-    const marker = arrow === undefined
-      ? (edge.highlighted ? "arrow-highlighted" : "arrow")
-      : this._arrowId(arrow, edge.highlighted);
+    const styles = [
+      edge.width === undefined ? "" : `--_dag-edge-width: ${edge.width}px`,
+      edge.color ? `--_dag-edge-color: ${edge.color}` : "",
+    ].filter(Boolean).join("; ");
     const points = arrow === undefined ? layout.points : this._shortenEnd(layout.points, arrow);
     return svg`<path class=${classes} data-source=${layout.source} data-target=${layout.target}
-      style=${edge.width === undefined ? nothing : `--_dag-edge-width: ${edge.width}px`}
-      d=${route(points) ?? ""} marker-end="url(#${marker})">
+      style=${styles || nothing}
+      d=${route(points) ?? ""} marker-end="url(#${edge.marker})">
       <title>${edge.title}</title></path>`;
   }
 
@@ -672,10 +723,12 @@ export class DagGraph extends LitElement {
     const classes = [
       "edge-label",
       edge.muted ? "muted" : "",
+      edge.color ? "colored" : "",
       edge.highlighted ? "highlighted" : "",
       edge.incident ? "incident" : "",
     ].filter(Boolean).join(" ");
     return svg`<g class=${classes} data-source=${layout.source} data-target=${layout.target}
+      style=${edge.color ? `--_dag-edge-color: ${edge.color}` : nothing}
       transform="translate(${label.x},${label.y})">
       <title>${edge.title}</title>
       <rect x=${-label.width / 2} y=${-DAG_EDGE_LABEL_HEIGHT / 2} width=${label.width}
