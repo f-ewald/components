@@ -1802,7 +1802,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Compact audio player wrapping a native `<audio>` element (kept off-screen\nfor its decoding/playback engine and free `timeupdate`/`loadedmetadata`\nevents) behind a tokenized transport bar: a play/pause `icon-button`,\nelapsed/total time, a seekable progress bar, and a mute toggle + volume\nslider. The seek/volume sliders are native `<input type=\"range\">`\nelements (see `utils/transport-controls.ts`) for free keyboard and\npointer support, per this package's \"native semantics before custom ARIA\"\nrule.",
+          "description": "Compact audio player wrapping a native `<audio>` element (kept off-screen\nfor its decoding/playback engine and free `timeupdate`/`loadedmetadata`\nevents) behind a tokenized transport bar: a play/pause `icon-button`,\nelapsed/total time, a seekable progress bar, and a mute toggle + volume\nslider. The seek/volume sliders are native `<input type=\"range\">`\nelements (see `utils/transport-controls.ts`) for free keyboard and\npointer support, per this package's \"native semantics before custom ARIA\"\nrule.\n\nA failed load shows a message with a retry button and, for web addresses, a\nlink to the file itself. On narrow screens the seek bar gets a row of its own\nand the volume slider is dropped.",
           "name": "AudioPlayer",
           "members": [
             {
@@ -1907,6 +1907,34 @@
             {
               "kind": "method",
               "name": "_togglePlay",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "_play",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "audio",
+                  "type": {
+                    "text": "HTMLAudioElement"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_retry",
               "privacy": "private",
               "return": {
                 "type": {
@@ -2029,6 +2057,17 @@
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "method",
+              "name": "_fileLink",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string | null"
+                }
+              },
+              "description": "`src` may come from untrusted data, so only web addresses become links."
             }
           ],
           "events": [
@@ -2052,6 +2091,13 @@
                 "text": "CustomEvent"
               },
               "description": "Playback reached the end."
+            },
+            {
+              "name": "audio-error",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The file could not be loaded or decoded. `detail` is `{ code, message, src }`, with `code` and `message` taken from the media element's `MediaError`."
             }
           ],
           "attributes": [

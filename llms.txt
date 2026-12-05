@@ -304,11 +304,15 @@ elements (see `utils/transport-controls.ts`) for free keyboard and
 pointer support, per this package's "native semantics before custom ARIA"
 rule.
 
+A failed load shows a message with a retry button and, for web addresses, a
+link to the file itself. On narrow screens the seek bar gets a row of its own
+and the volume slider is dropped.
+
 Import: `import "@f-ewald/components/audio-player.js";`
 
 Properties: `src` (attribute `src`) : string, default ""; `label` (attribute `label`) : string, default "Audio player"; `loop` (attribute `loop`) : boolean, default false; `preload` (attribute `preload`) : "none" | "metadata" | "auto", default "metadata"
-Events: `play`, `pause`, `ended`
-CSS custom properties: `--ui-border`, `--ui-border-width`, `--ui-danger`, `--ui-font`, `--ui-font-size-sm`, `--ui-radius`, `--ui-surface`, `--ui-text-muted`
+Events: `play`, `pause`, `ended`, `audio-error`
+CSS custom properties: `--ui-border`, `--ui-border-width`, `--ui-danger`, `--ui-focus-ring`, `--ui-font`, `--ui-font-size-sm`, `--ui-radius`, `--ui-surface`, `--ui-text`, `--ui-text-muted`
 
 Example:
 ```html
