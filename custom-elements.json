@@ -377,6 +377,20 @@
             },
             {
               "kind": "field",
+              "name": "autocomplete",
+              "type": {
+                "text": "AutoFill"
+              },
+              "default": "\"off\"",
+              "description": "The inner input's `autocomplete` hint, e.g. `\"username webauthn\"` to offer\npasskeys through browser autofill. `\"off\"` (default) keeps browser\nsuggestions from competing with the component's own list.",
+              "attribute": "autocomplete",
+              "inheritedFrom": {
+                "name": "AutocompleteBase",
+                "module": "src/autocomplete-base.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "_suggestions",
               "type": {
                 "text": "T[]"
@@ -1054,6 +1068,19 @@
               "default": "3",
               "description": "Minimum query length before suggestions are shown.",
               "fieldName": "minLength",
+              "inheritedFrom": {
+                "name": "AutocompleteBase",
+                "module": "src/autocomplete-base.ts"
+              }
+            },
+            {
+              "name": "autocomplete",
+              "type": {
+                "text": "AutoFill"
+              },
+              "default": "\"off\"",
+              "description": "The inner input's `autocomplete` hint, e.g. `\"username webauthn\"` to offer\npasskeys through browser autofill. `\"off\"` (default) keeps browser\nsuggestions from competing with the component's own list.",
+              "fieldName": "autocomplete",
               "inheritedFrom": {
                 "name": "AutocompleteBase",
                 "module": "src/autocomplete-base.ts"
@@ -2405,6 +2432,16 @@
             },
             {
               "kind": "field",
+              "name": "autocomplete",
+              "type": {
+                "text": "AutoFill"
+              },
+              "default": "\"off\"",
+              "description": "The inner input's `autocomplete` hint, e.g. `\"username webauthn\"` to offer\npasskeys through browser autofill. `\"off\"` (default) keeps browser\nsuggestions from competing with the component's own list.",
+              "attribute": "autocomplete"
+            },
+            {
+              "kind": "field",
               "name": "_suggestions",
               "type": {
                 "text": "T[]"
@@ -2966,6 +3003,15 @@
               "default": "3",
               "description": "Minimum query length before suggestions are shown.",
               "fieldName": "minLength"
+            },
+            {
+              "name": "autocomplete",
+              "type": {
+                "text": "AutoFill"
+              },
+              "default": "\"off\"",
+              "description": "The inner input's `autocomplete` hint, e.g. `\"username webauthn\"` to offer\npasskeys through browser autofill. `\"off\"` (default) keeps browser\nsuggestions from competing with the component's own list.",
+              "fieldName": "autocomplete"
             }
           ],
           "superclass": {
@@ -3339,6 +3385,20 @@
               "default": "3",
               "description": "Minimum query length before suggestions are shown.",
               "attribute": "min-length",
+              "inheritedFrom": {
+                "name": "AutocompleteBase",
+                "module": "src/autocomplete-base.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "autocomplete",
+              "type": {
+                "text": "AutoFill"
+              },
+              "default": "\"off\"",
+              "description": "The inner input's `autocomplete` hint, e.g. `\"username webauthn\"` to offer\npasskeys through browser autofill. `\"off\"` (default) keeps browser\nsuggestions from competing with the component's own list.",
+              "attribute": "autocomplete",
               "inheritedFrom": {
                 "name": "AutocompleteBase",
                 "module": "src/autocomplete-base.ts"
@@ -4020,6 +4080,19 @@
               "default": "3",
               "description": "Minimum query length before suggestions are shown.",
               "fieldName": "minLength",
+              "inheritedFrom": {
+                "name": "AutocompleteBase",
+                "module": "src/autocomplete-base.ts"
+              }
+            },
+            {
+              "name": "autocomplete",
+              "type": {
+                "text": "AutoFill"
+              },
+              "default": "\"off\"",
+              "description": "The inner input's `autocomplete` hint, e.g. `\"username webauthn\"` to offer\npasskeys through browser autofill. `\"off\"` (default) keeps browser\nsuggestions from competing with the component's own list.",
+              "fieldName": "autocomplete",
               "inheritedFrom": {
                 "name": "AutocompleteBase",
                 "module": "src/autocomplete-base.ts"

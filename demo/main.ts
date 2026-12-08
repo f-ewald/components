@@ -875,6 +875,10 @@ document.getElementById("autocomplete-endpoint-select")?.addEventListener("click
   autocompleteEndpoint.selectedKey = "checkout";
   autocompleteEndpoint.value = "checkout-api";
 });
+(document.getElementById("autocomplete-autofill-demo") as AutocompleteInput).options = [
+  { key: "ada", value: "ada.lovelace" },
+  { key: "grace", value: "grace.hopper" },
+];
 document.getElementById("autocomplete-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
   const formValue = new FormData(e.target as HTMLFormElement).get("language");

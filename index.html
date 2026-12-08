@@ -462,6 +462,20 @@ import "@f-ewald/components/app-sidebar.js";
                 Select checkout-api from code
               </button>
             </div>
+            <div class="mt-6 border-t border-slate-200 pt-6">
+              <p class="mb-2 text-xs font-medium text-slate-600">
+                Browser autofill: <code>autocomplete="username webauthn"</code> lets the browser offer saved
+                usernames and passkeys while the field still suggests recent accounts
+              </p>
+              <autocomplete-input
+                id="autocomplete-autofill-demo"
+                data-testid="autocomplete-autofill-demo"
+                name="username"
+                autocomplete="username webauthn"
+                min-length="1"
+                placeholder="Username"
+              ></autocomplete-input>
+            </div>
           </div>
           <pre class="usage mt-4"><code>import "@f-ewald/components/autocomplete-input.js";
 import { iconBookOpen, iconGlobeAlt, iconServer } from "@f-ewald/components/icons.js";
@@ -490,7 +504,11 @@ import { iconBookOpen, iconGlobeAlt, iconServer } from "@f-ewald/components/icon
   services.endpoint = "/api/services";
   services.icons = { service: iconServer, library: iconBookOpen };
   services.optionIcon = () =&gt; iconServer(14);
-&lt;/script&gt;</code></pre>
+&lt;/script&gt;
+
+&lt;!-- Browser autofill (off by default): "username webauthn" offers saved
+     usernames and passkeys, given a pending conditional WebAuthn request. --&gt;
+&lt;autocomplete-input name="username" autocomplete="username webauthn"&gt;&lt;/autocomplete-input&gt;</code></pre>
         </section>
 
         <section id="blink-cursor" class="scroll-mt-8 border-b border-slate-100 py-10" data-testid="section-blink-cursor">

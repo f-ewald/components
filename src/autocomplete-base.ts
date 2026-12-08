@@ -292,6 +292,12 @@ export abstract class AutocompleteBase<T> extends LitElement {
   @property({ type: Number }) debounce = 300;
   /** Minimum query length before suggestions are shown. */
   @property({ type: Number, attribute: "min-length" }) minLength = 3;
+  /**
+   * The inner input's `autocomplete` hint, e.g. `"username webauthn"` to offer
+   * passkeys through browser autofill. `"off"` (default) keeps browser
+   * suggestions from competing with the component's own list.
+   */
+  @property() autocomplete: AutoFill = "off";
 
   @state() private _suggestions: T[] = [];
   @state() private _open = false;
@@ -628,7 +634,7 @@ export abstract class AutocompleteBase<T> extends LitElement {
           placeholder=${this.placeholder}
           ?required=${this.required}
           ?disabled=${this.#isDisabled}
-          autocomplete="off"
+          autocomplete=${this.autocomplete}
           @input=${this.onInput}
           @compositionstart=${this.onCompositionStart}
           @compositionend=${this.onCompositionEnd}

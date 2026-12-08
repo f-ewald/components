@@ -501,4 +501,13 @@ test.describe("autocomplete-input", () => {
     await rows.first().click();
     expect(await shownIcons(fieldIcon)).toEqual([paths.iconServer]);
   });
+
+  test("passes the autocomplete hint to the inner input, off by default", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#autocomplete-demo input")).toHaveAttribute("autocomplete", "off");
+    const autofill = page.locator("#autocomplete-autofill-demo");
+    await expect(autofill.locator("input")).toHaveAttribute("autocomplete", "username webauthn");
+    await autofill.locator("input").fill("gr");
+    await expect(autofill.locator(".suggestion")).toHaveText(["grace.hopper"]);
+  });
 });
