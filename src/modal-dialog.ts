@@ -17,6 +17,10 @@ export type ModalDialogSize = "default" | "lg" | "fullscreen";
  * page inert, contains focus, and restores focus to the trigger on close;
  * Escape is routed to the topmost layer only (see `utils/layer-stack`).
  *
+ * The body has **no padding** (like `slide-panel`), so tables and viewers can
+ * run edge to edge. Pad your own content, e.g. wrap a form in an element with
+ * `padding: 1rem`; otherwise text and inputs touch the dialog's edges.
+ *
  * @element modal-dialog
  * @fires panel-close - User clicked the close (✕) button, pressed Escape, or (when `dismissible`) clicked the backdrop.
  * @slot - Dialog body content.

@@ -10,6 +10,10 @@ buttons itself. Instant open/close, no transition. Because it uses
 page inert, contains focus, and restores focus to the trigger on close;
 Escape is routed to the topmost layer only (see `utils/layer-stack`).
 
+The body has **no padding** (like `slide-panel`), so tables and viewers can
+run edge to edge. Pad your own content, e.g. wrap a form in an element with
+`padding: 1rem`; otherwise text and inputs touch the dialog's edges.
+
 ## Install
 
 ```js
