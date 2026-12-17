@@ -89,7 +89,7 @@ export class StlViewer extends LitElement {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: var(--ui-font-size-sm, 0.875rem);
+        font-size: var(--ui-font-size-sm, 0.75rem);
         color: var(--ui-text-muted, #64748b);
         pointer-events: none;
       }

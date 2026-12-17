@@ -113,13 +113,13 @@
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#skip-link">skip-link</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#slide-panel">slide-panel</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#spec-list">spec-list</a>
-          <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#stl-viewer">stl-viewer</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#split-hero">split-hero</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#stat-meter">stat-meter</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#stat-strip">stat-strip</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#status-banner">status-banner</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#status-pill">status-pill</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#step-ladder">step-ladder</a>
+          <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#stl-viewer">stl-viewer</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#tab-bar">tab-bar</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#terminal-block">terminal-block</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#text-area">text-area</a>
@@ -4090,22 +4090,6 @@ el.addEventListener("change", (e) =&gt; console.log(e.detail.value));</code></pr
 &lt;/slide-panel&gt;</code></pre>
         </section>
 
-        <section id="stl-viewer" class="scroll-mt-8 border-b border-slate-100 py-10" data-testid="section-stl-viewer">
-          <h3 class="text-xl font-semibold text-slate-900"><a class="hover:underline" href="#stl-viewer">stl-viewer</a></h3>
-          <p class="mt-1 text-sm text-slate-500">
-            Flat-shaded preview of a binary or ASCII STL model with WebGL, no 3D library. It fetches
-            <code>src</code> only when set, so open it on demand. Drag, or focus it and use the arrow keys, to rotate.
-          </p>
-          <div class="mt-6 demo-example rounded-lg border border-slate-200 p-6 grid gap-4 sm:grid-cols-2">
-            <stl-viewer id="stl-viewer-demo" data-testid="stl-viewer-demo" label="Stepped pyramid"></stl-viewer>
-            <stl-viewer id="stl-viewer-ascii" data-testid="stl-viewer-ascii" label="Tetrahedron" style="--stl-viewer-color: teal"></stl-viewer>
-            <stl-viewer id="stl-viewer-broken" data-testid="stl-viewer-broken" src="/index.html" style="height: 6rem"></stl-viewer>
-          </div>
-          <pre class="usage mt-4"><code>import "@f-ewald/components/stl-viewer.js";
-
-&lt;stl-viewer src="/files/bracket.stl" label="Bracket"&gt;&lt;/stl-viewer&gt;</code></pre>
-        </section>
-
         <section id="spec-list" class="scroll-mt-8 border-b border-slate-100 py-10" data-testid="section-spec-list">
           <h3 class="text-xl font-semibold text-slate-900"><a class="hover:underline" href="#spec-list">spec-list</a></h3>
           <p class="mt-1 text-sm text-slate-500">
@@ -4368,6 +4352,22 @@ import "@f-ewald/components/ui-button.js";
     { title: "Does the standard library do it?", description: "Use it." },
   ];
 &lt;/script&gt;</code></pre>
+        </section>
+
+        <section id="stl-viewer" class="scroll-mt-8 border-b border-slate-100 py-10" data-testid="section-stl-viewer">
+          <h3 class="text-xl font-semibold text-slate-900"><a class="hover:underline" href="#stl-viewer">stl-viewer</a></h3>
+          <p class="mt-1 text-sm text-slate-500">
+            Flat-shaded preview of a binary or ASCII STL model with WebGL, no 3D library. It fetches
+            <code>src</code> only when set, so open it on demand. Drag, or focus it and use the arrow keys, to rotate.
+          </p>
+          <div class="mt-6 demo-example rounded-lg border border-slate-200 p-6 grid gap-4 sm:grid-cols-2">
+            <stl-viewer id="stl-viewer-demo" data-testid="stl-viewer-demo" label="Stepped pyramid"></stl-viewer>
+            <stl-viewer id="stl-viewer-ascii" data-testid="stl-viewer-ascii" label="Tetrahedron" style="--stl-viewer-color: teal"></stl-viewer>
+            <stl-viewer id="stl-viewer-broken" data-testid="stl-viewer-broken" src="/index.html" style="height: 6rem"></stl-viewer>
+          </div>
+          <pre class="usage mt-4"><code>import "@f-ewald/components/stl-viewer.js";
+
+&lt;stl-viewer src="/files/bracket.stl" label="Bracket"&gt;&lt;/stl-viewer&gt;</code></pre>
         </section>
 
         <section id="tab-bar" class="scroll-mt-8 border-b border-slate-100 py-10" data-testid="section-tab-bar">

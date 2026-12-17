@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- New `<stl-viewer>` (1.58.0): flat-shaded, drag- and arrow-key-rotatable preview of a binary or ASCII STL model,
+- New `<stl-viewer>` (1.58.1): flat-shaded, drag- and arrow-key-rotatable preview of a binary or ASCII STL model,
   drawn with WebGL and no 3D dependency. Fetches `src` only when set (meant for on-demand previews), fires
   `stl-load`/`stl-error`, and is colored by `--stl-viewer-color`. `parseStl()` is exported too. New `iconPhoto`. `modal-dialog`'s docs
   now say its body is unpadded.
