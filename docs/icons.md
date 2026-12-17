@@ -68,6 +68,7 @@ const icon = iconPencil(16); // 16px, defaults shown below if omitted
 | `iconMoon` | 16px | A dark-theme toggle, or to represent night/dark mode. |
 | `iconPause` | 18px | "Pause" transport actions, e.g. audio-player/video-player's playing state. |
 | `iconPencil` | 16px | Edit actions, e.g. an edit icon-button or inline edit toggle. |
+| `iconPhoto` | 18px | An image or photo, e.g. a placeholder where an image thumbnail isn't available. |
 | `iconPlay` | 18px | "Play" transport actions, e.g. audio-player/video-player's paused state. |
 | `iconPlus` | 16px | "Add new" actions, e.g. creating a new item or row. |
 | `iconPuzzlePiece` | 18px | Plugins, integrations, or extensible/add-on features. |

@@ -16941,6 +16941,17 @@
         },
         {
           "kind": "function",
+          "name": "iconPhoto",
+          "parameters": [
+            {
+              "name": "size",
+              "default": "18"
+            }
+          ],
+          "description": "An image or photo, e.g. a placeholder where an image thumbnail isn't available."
+        },
+        {
+          "kind": "function",
           "name": "iconChatBubbleLeftRight",
           "parameters": [
             {
@@ -17612,6 +17623,14 @@
         },
         {
           "kind": "js",
+          "name": "iconPhoto",
+          "declaration": {
+            "name": "iconPhoto",
+            "module": "src/icons.ts"
+          }
+        },
+        {
+          "kind": "js",
           "name": "iconChatBubbleLeftRight",
           "declaration": {
             "name": "iconChatBubbleLeftRight",
@@ -18023,6 +18042,22 @@
           "declaration": {
             "name": "SearchField",
             "module": "./search-field.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "StlViewer",
+          "declaration": {
+            "name": "StlViewer",
+            "module": "./stl-viewer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "parseStl",
+          "declaration": {
+            "name": "parseStl",
+            "module": "./utils/stl.js"
           }
         },
         {
@@ -29738,6 +29773,308 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/stl-viewer.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A small, dependency-free 3D preview of an STL model (binary or ASCII),\nflat-shaded in one color with WebGL (no 3D library). It fetches `src` only when set, so\nput it inside something opened on demand (e.g. a `modal-dialog`) rather than\nin every row of a list. Drag, or focus it and use the arrow keys, to rotate.\nThe model is centered and scaled to fit, Z up, seen from slightly above.\n\nSet the color with `--stl-viewer-color` (default `--ui-primary`). The host\ndefaults to `20rem` tall and fills its container's width; size it with CSS.\n\nThe whole file is downloaded before anything shows, so big files take a while.",
+          "name": "StlViewer",
+          "members": [
+            {
+              "kind": "field",
+              "name": "src",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "URL of the STL file. Fetched with same-origin credentials whenever it changes.",
+              "attribute": "src"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"3D model preview\"",
+              "description": "Accessible name of the preview.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "_status",
+              "type": {
+                "text": "\"idle\" | \"loading\" | \"ready\" | \"error\""
+              },
+              "privacy": "private",
+              "default": "\"idle\""
+            },
+            {
+              "kind": "field",
+              "name": "_error",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "\"\""
+            },
+            {
+              "kind": "field",
+              "name": "_canvas",
+              "type": {
+                "text": "HTMLCanvasElement"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_gl",
+              "type": {
+                "text": "GL | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_count",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "0"
+            },
+            {
+              "kind": "field",
+              "name": "_upload",
+              "type": {
+                "text": "{ positions: Float32Array; normals: Float32Array } | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_yaw",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "-0.6"
+            },
+            {
+              "kind": "field",
+              "name": "_pitch",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "0.5"
+            },
+            {
+              "kind": "field",
+              "name": "_abort",
+              "type": {
+                "text": "AbortController | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_frame",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_drag",
+              "type": {
+                "text": "{ x: number; y: number } | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_resize",
+              "privacy": "private",
+              "default": "new ResizeObserver(() => this._schedule())"
+            },
+            {
+              "kind": "method",
+              "name": "_load",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "_prepare",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "tris",
+                  "type": {
+                    "text": "Float32Array"
+                  }
+                }
+              ],
+              "description": "Centers the model on the origin, scales it to a unit radius and gives each corner its face normal."
+            },
+            {
+              "kind": "field",
+              "name": "_schedule",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_readColor",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "[number, number, number]"
+                }
+              },
+              "description": "Resolves `--_color` (any CSS color syntax) to RGB by painting one pixel."
+            },
+            {
+              "kind": "method",
+              "name": "_initGl",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "GL | null"
+                }
+              },
+              "description": "Lazily sets up WebGL: one program, flat shading from per-corner face normals."
+            },
+            {
+              "kind": "method",
+              "name": "_draw",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "_rotate",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "dYaw",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "dPitch",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "_onPointerDown",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_onPointerMove",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_onPointerUp",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_onKeyDown",
+              "privacy": "private"
+            }
+          ],
+          "events": [
+            {
+              "name": "stl-load",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The model parsed and drew; `detail.triangles` is its triangle count."
+            },
+            {
+              "name": "stl-error",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Loading or parsing failed; `detail.message` says why."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "src",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "URL of the STL file. Fetched with same-origin credentials whenever it changes.",
+              "fieldName": "src"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"3D model preview\"",
+              "description": "Accessible name of the preview.",
+              "fieldName": "label"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "stl-viewer",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "StlViewer",
+          "declaration": {
+            "name": "StlViewer",
+            "module": "src/stl-viewer.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "stl-viewer",
+          "declaration": {
+            "name": "StlViewer",
+            "module": "src/stl-viewer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/tab-bar.ts",
       "declarations": [
         {
@@ -36161,6 +36498,40 @@
           "declaration": {
             "name": "scrollToEdge",
             "module": "src/utils/scroll.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utils/stl.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "parseStl",
+          "return": {
+            "type": {
+              "text": "Float32Array"
+            }
+          },
+          "parameters": [
+            {
+              "name": "buffer",
+              "type": {
+                "text": "ArrayBuffer"
+              }
+            }
+          ],
+          "description": "Parses an STL file (binary or ASCII) into a flat list of triangle corners:\n9 floats per triangle (x, y, z of each of its three vertices). The file's\nstored normals are ignored; shading recomputes them from the vertices."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "parseStl",
+          "declaration": {
+            "name": "parseStl",
+            "module": "src/utils/stl.ts"
           }
         }
       ]

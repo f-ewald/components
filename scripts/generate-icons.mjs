@@ -160,6 +160,11 @@ const ICONS = {
     size: 18,
     usage: "A grid or kanban-view toggle, or to represent card/tile layouts.",
   },
+  Photo: {
+    slug: "photo",
+    size: 18,
+    usage: "An image or photo, e.g. a placeholder where an image thumbnail isn't available.",
+  },
   ChatBubbleLeftRight: {
     slug: "chat-bubble-left-right",
     size: 18,

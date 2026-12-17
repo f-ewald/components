@@ -85,6 +85,7 @@ table to pick the icon matching a use case, for consistency across apps:
 | `iconMoon` | 16px | A dark-theme toggle, or to represent night/dark mode. |
 | `iconPause` | 18px | "Pause" transport actions, e.g. audio-player/video-player's playing state. |
 | `iconPencil` | 16px | Edit actions, e.g. an edit icon-button or inline edit toggle. |
+| `iconPhoto` | 18px | An image or photo, e.g. a placeholder where an image thumbnail isn't available. |
 | `iconPlay` | 18px | "Play" transport actions, e.g. audio-player/video-player's paused state. |
 | `iconPlus` | 16px | "Add new" actions, e.g. creating a new item or row. |
 | `iconPuzzlePiece` | 18px | Plugins, integrations, or extensible/add-on features. |
@@ -3166,6 +3167,31 @@ Example:
     { title: "Does the standard library do it?", description: "Use it." },
   ];
 </script>
+```
+
+## <stl-viewer>
+
+A small, dependency-free 3D preview of an STL model (binary or ASCII),
+flat-shaded in one color with WebGL (no 3D library). It fetches `src` only when set, so
+put it inside something opened on demand (e.g. a `modal-dialog`) rather than
+in every row of a list. Drag, or focus it and use the arrow keys, to rotate.
+The model is centered and scaled to fit, Z up, seen from slightly above.
+
+Set the color with `--stl-viewer-color` (default `--ui-primary`). The host
+defaults to `20rem` tall and fills its container's width; size it with CSS.
+
+The whole file is downloaded before anything shows, so big files take a while.
+
+Import: `import "@f-ewald/components/stl-viewer.js";`
+
+Properties: `src` (attribute `src`) : string, default ""; `label` (attribute `label`) : string, default "3D model preview"
+Events: `stl-load`, `stl-error`
+CSS custom properties: `--ui-focus-ring`, `--ui-font-size-sm`, `--ui-primary`, `--ui-radius-sm`, `--ui-text-muted`
+
+Example:
+```html
+<!-- Fetches only when src is set: open it on demand, e.g. in a modal-dialog -->
+<stl-viewer src="/files/bracket.stl" label="Bracket" style="height: 16rem"></stl-viewer>
 ```
 
 ## <tab-bar>

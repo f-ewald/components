@@ -2704,3 +2704,32 @@ if (searchFieldDemo && searchFieldResults) {
   );
   renderFruit("");
 }
+
+/** A binary STL of a stepped pyramid: three stacked boxes, 12 triangles each. */
+function steppedPyramidStl(): string {
+  const tris: number[][] = [];
+  const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => {
+    const c = (i: number) => [i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0];
+    for (const [a, b, d, e] of [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]]) {
+      tris.push([...c(a), ...c(b), ...c(d)], [...c(a), ...c(d), ...c(e)]);
+    }
+  };
+  box(-3, -3, 0, 3, 3, 1);
+  box(-2, -2, 1, 2, 2, 2);
+  box(-1, -1, 2, 1, 1, 3);
+  const buf = new ArrayBuffer(84 + tris.length * 50);
+  const view = new DataView(buf);
+  view.setUint32(80, tris.length, true);
+  tris.forEach((t, i) => t.forEach((v, k) => view.setFloat32(84 + i * 50 + 12 + k * 4, v, true)));
+  return URL.createObjectURL(new Blob([buf], { type: "model/stl" }));
+}
+
+const stlDemo = document.getElementById("stl-viewer-demo");
+if (stlDemo) stlDemo.setAttribute("src", steppedPyramidStl());
+const stlAscii = document.getElementById("stl-viewer-ascii");
+if (stlAscii) {
+  const v = ["0 0 0", "1 0 0", "0 1 0", "0 0 1"];
+  const faces = [[0, 2, 1], [0, 1, 3], [1, 2, 3], [0, 3, 2]];
+  const text = `solid tetra\n${faces.map((f) => `facet normal 0 0 0\nouter loop\n${f.map((i) => `vertex ${v[i]}`).join("\n")}\nendloop\nendfacet`).join("\n")}\nendsolid tetra\n`;
+  stlAscii.setAttribute("src", `data:model/stl;base64,${btoa(text)}`);
+}
