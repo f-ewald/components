@@ -1,9 +1,9 @@
-import { LitElement, css, html } from "lit";
+import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import { tokens } from "./tokens.js";
 import { transportRangeStyles } from "./utils/transport-controls.js";
 import { formatClockDuration } from "./utils/duration.js";
-import { iconPause, iconPlay, iconSpeakerWave, iconSpeakerXMark } from "./icons.js";
+import { iconArrowPath, iconPause, iconPlay, iconSpeakerWave, iconSpeakerXMark } from "./icons.js";
 import "./icon-button.js";
 
 /**
@@ -16,10 +16,16 @@ import "./icon-button.js";
  * pointer support, per this package's "native semantics before custom ARIA"
  * rule.
  *
+ * A failed load shows a message with a retry button and, for web addresses, a
+ * link to the file itself. On narrow screens the seek bar gets a row of its own
+ * and the volume slider is dropped.
+ *
  * @element audio-player
  * @fires play - The audio started playing.
  * @fires pause - The audio was paused.
  * @fires ended - Playback reached the end.
+ * @fires audio-error - The file could not be loaded or decoded. `detail` is
+ * `{ code, message, src }`, with `code` and `message` taken from the media element's `MediaError`.
  */
 @customElement("audio-player")
 export class AudioPlayer extends LitElement {
@@ -72,11 +78,41 @@ export class AudioPlayer extends LitElement {
         width: 4rem;
       }
       .error {
+        flex: 1 1 0%;
+        min-width: 0;
         font-size: var(--ui-font-size-sm, 0.75rem);
         color: var(--ui-danger, #dc2626);
       }
+      .open {
+        flex: 0 0 auto;
+        font-size: var(--ui-font-size-sm, 0.75rem);
+        color: var(--ui-text, #0f172a);
+      }
+      .open:focus-visible {
+        outline: none;
+        box-shadow: var(--ui-focus-ring, 0 0 0 3px rgb(79 70 229 / 0.35));
+      }
       audio {
         display: none;
+      }
+      /* Beside the other controls the seek bar would be only a few pixels wide.
+         The volume slider goes: phones have hardware buttons for that. */
+      @media (max-width: 48rem) {
+        .player {
+          flex-wrap: wrap;
+          /* A pill-shaped radius does not suit two rows. */
+          border-radius: min(var(--ui-radius, 0.5rem), 1rem);
+        }
+        .seek {
+          order: -1;
+          flex-basis: 100%;
+        }
+        .volume {
+          display: none;
+        }
+        .time + icon-button {
+          margin-left: auto;
+        }
       }
       @media (forced-colors: active) {
         .player {
@@ -104,11 +140,35 @@ export class AudioPlayer extends LitElement {
 
   @query("audio") private _audio?: HTMLAudioElement;
 
+  /** A new file starts from a clean slate, also after the previous one failed. */
+  protected override willUpdate(changed: PropertyValues): void {
+    if (!changed.has("src")) return;
+    this._errored = false;
+    this._playing = false;
+    this._currentTime = 0;
+    this._duration = NaN;
+  }
+
   private _togglePlay(): void {
     const audio = this._audio;
     if (!audio) return;
-    if (audio.paused) audio.play();
+    if (audio.paused) this._play(audio);
     else audio.pause();
+  }
+
+  private _play(audio: HTMLAudioElement): void {
+    // Load failures arrive as the `error` event. Other rejections (autoplay
+    // policy, an interrupted load) leave the play button ready for another try.
+    audio.play().catch(() => {});
+  }
+
+  private _retry(): void {
+    const audio = this._audio;
+    if (!audio) return;
+    this._errored = false;
+    // Both calls stay synchronous so playback still counts as started by the click.
+    audio.load();
+    this._play(audio);
   }
 
   private _toggleMute(): void {
@@ -167,10 +227,32 @@ export class AudioPlayer extends LitElement {
   }
 
   private _onError(): void {
+    // An unset `src` is not a failure: there is nothing to load yet.
+    if (!this.src) return;
     this._errored = true;
+    this._playing = false;
+    const error = this._audio?.error;
+    this.dispatchEvent(
+      new CustomEvent("audio-error", {
+        bubbles: true,
+        composed: true,
+        detail: { code: error?.code ?? 0, message: error?.message ?? "", src: this.src },
+      }),
+    );
+  }
+
+  /** `src` may come from untrusted data, so only web addresses become links. */
+  private _fileLink(): string | null {
+    try {
+      const url = new URL(this.src, document.baseURI);
+      return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+    } catch {
+      return null;
+    }
   }
 
   override render() {
+    const fileLink = this._errored ? this._fileLink() : null;
     const duration = this._duration;
     const seekMax = Number.isFinite(duration) && duration > 0 ? duration : 0;
     return html`
@@ -188,7 +270,13 @@ export class AudioPlayer extends LitElement {
           @error=${this._onError}
         ></audio>
         ${this._errored
-          ? html`<span class="error">Unable to load audio</span>`
+          ? html`
+              <span class="error" role="alert">Unable to load audio</span>
+              <icon-button .icon=${iconArrowPath(18)} label="Try again" @click=${this._retry}></icon-button>
+              ${fileLink
+                ? html`<a class="open" href=${fileLink} target="_blank" rel="noopener noreferrer">Open file</a>`
+                : nothing}
+            `
           : html`
               <icon-button
                 .icon=${this._playing ? iconPause(18) : iconPlay(18)}

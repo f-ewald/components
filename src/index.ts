@@ -30,6 +30,8 @@ export {
 export { ScrollToTop } from "./scroll-to-top.js";
 export { FullscreenButton, type FullscreenChangeDetail } from "./fullscreen-button.js";
 export { SearchField } from "./search-field.js";
+export { StlViewer } from "./stl-viewer.js";
+export { parseStl } from "./utils/stl.js";
 export { SkipLink } from "./skip-link.js";
 export { SlidePanel } from "./slide-panel.js";
 export { CopyLinkButton } from "./copy-link-button.js";

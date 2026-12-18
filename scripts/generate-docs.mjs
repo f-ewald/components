@@ -228,6 +228,8 @@ const EXAMPLES = {
   ];
   trail.addEventListener("breadcrumb-navigate", (e) => console.log(e.detail.item.label, e.detail.index));
 </script>`,
+  "stl-viewer": `<!-- Fetches only when src is set: open it on demand, e.g. in a modal-dialog -->
+<stl-viewer src="/files/bracket.stl" label="Bracket" style="height: 16rem"></stl-viewer>`,
   "spec-list": `<spec-list caption="Specifications"></spec-list>
 <script type="module">
   document.querySelector("spec-list").items = [

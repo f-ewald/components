@@ -9,6 +9,10 @@ elements (see `utils/transport-controls.ts`) for free keyboard and
 pointer support, per this package's "native semantics before custom ARIA"
 rule.
 
+A failed load shows a message with a retry button and, for web addresses, a
+link to the file itself. On narrow screens the seek bar gets a row of its own
+and the volume slider is dropped.
+
 ## Install
 
 ```js
@@ -42,6 +46,7 @@ import "@f-ewald/components/audio-player.js";
 | `play` | The audio started playing. |
 | `pause` | The audio was paused. |
 | `ended` | Playback reached the end. |
+| `audio-error` | The file could not be loaded or decoded. `detail` is `{ code, message, src }`, with `code` and `message` taken from the media element's `MediaError`. |
 
 ## Slots
 
@@ -54,8 +59,10 @@ _None._
 | `--ui-border` |
 | `--ui-border-width` |
 | `--ui-danger` |
+| `--ui-focus-ring` |
 | `--ui-font` |
 | `--ui-font-size-sm` |
 | `--ui-radius` |
 | `--ui-surface` |
+| `--ui-text` |
 | `--ui-text-muted` |

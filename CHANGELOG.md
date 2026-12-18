@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- New `<stl-viewer>` (1.58.1): flat-shaded, drag- and arrow-key-rotatable preview of a binary or ASCII STL model,
+  drawn with WebGL and no 3D dependency. Fetches `src` only when set (meant for on-demand previews), fires
+  `stl-load`/`stl-error`, and is colored by `--stl-viewer-color`. `parseStl()` is exported too. New `iconPhoto`. `modal-dialog`'s docs
+  now say its body is unpadded.
+
+- `audio-player` (1.56.1): a failed load is no longer a dead end. The message now comes with a retry button and a
+  link to the file, a new `src` clears it, and an `audio-error` event reports the `MediaError` code and message.
+  A rejected `play()` is handled, an empty `src` is not shown as a failure, and on narrow screens the seek bar
+  gets a row of its own.
+
 - `dag-graph` & `dag-graph-3d` (1.56.0): added optional `color` and `tooltip` properties to `DagEdge` for per-edge
   stroke/arrowhead/label colors (overridden when `highlighted`) and custom hover tooltips.
 

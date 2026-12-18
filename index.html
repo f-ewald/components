@@ -119,6 +119,7 @@
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#status-banner">status-banner</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#status-pill">status-pill</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#step-ladder">step-ladder</a>
+          <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#stl-viewer">stl-viewer</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#tab-bar">tab-bar</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#terminal-block">terminal-block</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#text-area">text-area</a>
@@ -462,6 +463,20 @@ import "@f-ewald/components/app-sidebar.js";
                 Select checkout-api from code
               </button>
             </div>
+            <div class="mt-6 border-t border-slate-200 pt-6">
+              <p class="mb-2 text-xs font-medium text-slate-600">
+                Browser autofill: <code>autocomplete="username webauthn"</code> lets the browser offer saved
+                usernames and passkeys while the field still suggests recent accounts
+              </p>
+              <autocomplete-input
+                id="autocomplete-autofill-demo"
+                data-testid="autocomplete-autofill-demo"
+                name="username"
+                autocomplete="username webauthn"
+                min-length="1"
+                placeholder="Username"
+              ></autocomplete-input>
+            </div>
           </div>
           <pre class="usage mt-4"><code>import "@f-ewald/components/autocomplete-input.js";
 import { iconBookOpen, iconGlobeAlt, iconServer } from "@f-ewald/components/icons.js";
@@ -490,7 +505,11 @@ import { iconBookOpen, iconGlobeAlt, iconServer } from "@f-ewald/components/icon
   services.endpoint = "/api/services";
   services.icons = { service: iconServer, library: iconBookOpen };
   services.optionIcon = () =&gt; iconServer(14);
-&lt;/script&gt;</code></pre>
+&lt;/script&gt;
+
+&lt;!-- Browser autofill (off by default): "username webauthn" offers saved
+     usernames and passkeys, given a pending conditional WebAuthn request. --&gt;
+&lt;autocomplete-input name="username" autocomplete="username webauthn"&gt;&lt;/autocomplete-input&gt;</code></pre>
         </section>
 
         <section id="blink-cursor" class="scroll-mt-8 border-b border-slate-100 py-10" data-testid="section-blink-cursor">
@@ -4333,6 +4352,22 @@ import "@f-ewald/components/ui-button.js";
     { title: "Does the standard library do it?", description: "Use it." },
   ];
 &lt;/script&gt;</code></pre>
+        </section>
+
+        <section id="stl-viewer" class="scroll-mt-8 border-b border-slate-100 py-10" data-testid="section-stl-viewer">
+          <h3 class="text-xl font-semibold text-slate-900"><a class="hover:underline" href="#stl-viewer">stl-viewer</a></h3>
+          <p class="mt-1 text-sm text-slate-500">
+            Flat-shaded preview of a binary or ASCII STL model with WebGL, no 3D library. It fetches
+            <code>src</code> only when set, so open it on demand. Drag, or focus it and use the arrow keys, to rotate.
+          </p>
+          <div class="mt-6 demo-example rounded-lg border border-slate-200 p-6 grid gap-4 sm:grid-cols-2">
+            <stl-viewer id="stl-viewer-demo" data-testid="stl-viewer-demo" label="Stepped pyramid"></stl-viewer>
+            <stl-viewer id="stl-viewer-ascii" data-testid="stl-viewer-ascii" label="Tetrahedron" style="--stl-viewer-color: teal"></stl-viewer>
+            <stl-viewer id="stl-viewer-broken" data-testid="stl-viewer-broken" src="/index.html" style="height: 6rem"></stl-viewer>
+          </div>
+          <pre class="usage mt-4"><code>import "@f-ewald/components/stl-viewer.js";
+
+&lt;stl-viewer src="/files/bracket.stl" label="Bracket"&gt;&lt;/stl-viewer&gt;</code></pre>
         </section>
 
         <section id="tab-bar" class="scroll-mt-8 border-b border-slate-100 py-10" data-testid="section-tab-bar">

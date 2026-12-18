@@ -133,6 +133,7 @@ import "@f-ewald/components/roman-numeral.js";
 | `<search-field>` | [API reference](https://f-ewald.github.io/components/docs/search-field.html) |
 | `<skip-link>` | [API reference](https://f-ewald.github.io/components/docs/skip-link.html) |
 | `<slide-panel>` | [API reference](https://f-ewald.github.io/components/docs/slide-panel.html) |
+| `<stl-viewer>` | [API reference](https://f-ewald.github.io/components/docs/stl-viewer.html) |
 | `<spec-list>` | [API reference](https://f-ewald.github.io/components/docs/spec-list.html) |
 | `<split-hero>` | [API reference](https://f-ewald.github.io/components/docs/split-hero.html) |
 | `<stat-meter>` | [API reference](https://f-ewald.github.io/components/docs/stat-meter.html) |

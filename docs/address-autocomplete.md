@@ -50,6 +50,7 @@ import "@f-ewald/components/address-autocomplete.js";
 | `clearable` | `clearable` | `boolean` | `false` | Shows an in-field clear action while the control has a value. |
 | `debounce` | `debounce` | `number` | `300` | Debounce delay (ms) before firing a request/filter after typing. |
 | `minLength` | `min-length` | `number` | `3` | Minimum query length before suggestions are shown. |
+| `autocomplete` | `autocomplete` | `AutoFill` | `"off"` | The inner input's `autocomplete` hint, e.g. `"username webauthn"` to offer passkeys through browser autofill. `"off"` (default) keeps browser suggestions from competing with the component's own list. |
 
 ## Events
 

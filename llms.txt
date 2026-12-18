@@ -85,6 +85,7 @@ table to pick the icon matching a use case, for consistency across apps:
 | `iconMoon` | 16px | A dark-theme toggle, or to represent night/dark mode. |
 | `iconPause` | 18px | "Pause" transport actions, e.g. audio-player/video-player's playing state. |
 | `iconPencil` | 16px | Edit actions, e.g. an edit icon-button or inline edit toggle. |
+| `iconPhoto` | 18px | An image or photo, e.g. a placeholder where an image thumbnail isn't available. |
 | `iconPlay` | 18px | "Play" transport actions, e.g. audio-player/video-player's paused state. |
 | `iconPlus` | 16px | "Add new" actions, e.g. creating a new item or row. |
 | `iconPuzzlePiece` | 18px | Plugins, integrations, or extensible/add-on features. |
@@ -152,7 +153,7 @@ present.
 
 Import: `import "@f-ewald/components/address-autocomplete.js";`
 
-Properties: `types` (attribute `types`) : string, default "address"; `endpoint` (attribute `endpoint`) : string, default "https://api.mapbox.com/search/geocode/v6/forward"; `accessToken` (attribute `access-token`) : string, default ""; `bbox` (attribute `bbox`) : string, default ""; `proximity` (attribute `proximity`) : string, default ""; `suggestions` (JS property only) : AddressSuggestion[] | null, default null; `selectedSuggestion` (JS property only) : AddressSuggestion | null, default —; `value` (attribute `value`) : string, default ""; `placeholder` (attribute `placeholder`) : string, default ""; `required` (attribute `required`) : boolean, default false; `disabled` (attribute `disabled`) : boolean, default false; `clearable` (attribute `clearable`) : boolean, default false; `debounce` (attribute `debounce`) : number, default 300; `minLength` (attribute `min-length`) : number, default 3
+Properties: `types` (attribute `types`) : string, default "address"; `endpoint` (attribute `endpoint`) : string, default "https://api.mapbox.com/search/geocode/v6/forward"; `accessToken` (attribute `access-token`) : string, default ""; `bbox` (attribute `bbox`) : string, default ""; `proximity` (attribute `proximity`) : string, default ""; `suggestions` (JS property only) : AddressSuggestion[] | null, default null; `selectedSuggestion` (JS property only) : AddressSuggestion | null, default —; `value` (attribute `value`) : string, default ""; `placeholder` (attribute `placeholder`) : string, default ""; `required` (attribute `required`) : boolean, default false; `disabled` (attribute `disabled`) : boolean, default false; `clearable` (attribute `clearable`) : boolean, default false; `debounce` (attribute `debounce`) : number, default 300; `minLength` (attribute `min-length`) : number, default 3; `autocomplete` (attribute `autocomplete`) : AutoFill, default "off"
 Events: `address-select`, `input`
 CSS custom properties: `--ui-border`, `--ui-border-width`, `--ui-danger`, `--ui-focus-ring`, `--ui-font`, `--ui-font-size`, `--ui-font-size-sm`, `--ui-font-size-xs`, `--ui-font-weight-regular`, `--ui-line-height-tight`, `--ui-primary`, `--ui-radius-sm`, `--ui-shadow`, `--ui-surface`, `--ui-surface-muted`, `--ui-text`, `--ui-text-muted`
 
@@ -304,11 +305,15 @@ elements (see `utils/transport-controls.ts`) for free keyboard and
 pointer support, per this package's "native semantics before custom ARIA"
 rule.
 
+A failed load shows a message with a retry button and, for web addresses, a
+link to the file itself. On narrow screens the seek bar gets a row of its own
+and the volume slider is dropped.
+
 Import: `import "@f-ewald/components/audio-player.js";`
 
 Properties: `src` (attribute `src`) : string, default ""; `label` (attribute `label`) : string, default "Audio player"; `loop` (attribute `loop`) : boolean, default false; `preload` (attribute `preload`) : "none" | "metadata" | "auto", default "metadata"
-Events: `play`, `pause`, `ended`
-CSS custom properties: `--ui-border`, `--ui-border-width`, `--ui-danger`, `--ui-font`, `--ui-font-size-sm`, `--ui-radius`, `--ui-surface`, `--ui-text-muted`
+Events: `play`, `pause`, `ended`, `audio-error`
+CSS custom properties: `--ui-border`, `--ui-border-width`, `--ui-danger`, `--ui-focus-ring`, `--ui-font`, `--ui-font-size-sm`, `--ui-radius`, `--ui-surface`, `--ui-text`, `--ui-text-muted`
 
 Example:
 ```html
@@ -390,7 +395,7 @@ present.
 
 Import: `import "@f-ewald/components/autocomplete-input.js";`
 
-Properties: `endpoint` (attribute `endpoint`) : string, default ""; `queryParam` (attribute `query-param`) : string, default "q"; `options` (JS property only) : AutocompleteOption[] | null, default null; `selectedKey` (attribute `selected-key`) : string | null, default null; `icons` (JS property only) : Record<string, AutocompleteIconFactory>, default {}; `optionIcon` (JS property only) : AutocompleteOptionIcon | null, default null; `selectedOption` (JS property only) : AutocompleteOption | null, default —; `value` (attribute `value`) : string, default ""; `placeholder` (attribute `placeholder`) : string, default ""; `required` (attribute `required`) : boolean, default false; `disabled` (attribute `disabled`) : boolean, default false; `clearable` (attribute `clearable`) : boolean, default false; `debounce` (attribute `debounce`) : number, default 300; `minLength` (attribute `min-length`) : number, default 3
+Properties: `endpoint` (attribute `endpoint`) : string, default ""; `queryParam` (attribute `query-param`) : string, default "q"; `options` (JS property only) : AutocompleteOption[] | null, default null; `selectedKey` (attribute `selected-key`) : string | null, default null; `icons` (JS property only) : Record<string, AutocompleteIconFactory>, default {}; `optionIcon` (JS property only) : AutocompleteOptionIcon | null, default null; `selectedOption` (JS property only) : AutocompleteOption | null, default —; `value` (attribute `value`) : string, default ""; `placeholder` (attribute `placeholder`) : string, default ""; `required` (attribute `required`) : boolean, default false; `disabled` (attribute `disabled`) : boolean, default false; `clearable` (attribute `clearable`) : boolean, default false; `debounce` (attribute `debounce`) : number, default 300; `minLength` (attribute `min-length`) : number, default 3; `autocomplete` (attribute `autocomplete`) : AutoFill, default "off"
 Events: `option-select`, `input`
 CSS custom properties: `--ui-border`, `--ui-border-width`, `--ui-danger`, `--ui-focus-ring`, `--ui-font`, `--ui-font-size`, `--ui-font-size-sm`, `--ui-font-size-xs`, `--ui-font-weight-regular`, `--ui-line-height-tight`, `--ui-primary`, `--ui-radius-sm`, `--ui-shadow`, `--ui-surface`, `--ui-surface-muted`, `--ui-text`, `--ui-text-muted`
 
@@ -2225,6 +2230,10 @@ buttons itself. Instant open/close, no transition. Because it uses
 page inert, contains focus, and restores focus to the trigger on close;
 Escape is routed to the topmost layer only (see `utils/layer-stack`).
 
+The body has **no padding** (like `slide-panel`), so tables and viewers can
+run edge to edge. Pad your own content, e.g. wrap a form in an element with
+`padding: 1rem`; otherwise text and inputs touch the dialog's edges.
+
 Import: `import "@f-ewald/components/modal-dialog.js";`
 
 Properties: `open` (attribute `open`) : boolean, default false; `heading` (attribute `heading`) : string, default ""; `size` (attribute `size`) : ModalDialogSize, default "default"; `dismissible` (attribute `dismissible`) : boolean, default false
@@ -3158,6 +3167,31 @@ Example:
     { title: "Does the standard library do it?", description: "Use it." },
   ];
 </script>
+```
+
+## <stl-viewer>
+
+A small, dependency-free 3D preview of an STL model (binary or ASCII),
+flat-shaded in one color with WebGL (no 3D library). It fetches `src` only when set, so
+put it inside something opened on demand (e.g. a `modal-dialog`) rather than
+in every row of a list. Drag, or focus it and use the arrow keys, to rotate.
+The model is centered and scaled to fit, Z up, seen from slightly above.
+
+Set the color with `--stl-viewer-color` (default `--ui-primary`). The host
+defaults to `20rem` tall and fills its container's width; size it with CSS.
+
+The whole file is downloaded before anything shows, so big files take a while.
+
+Import: `import "@f-ewald/components/stl-viewer.js";`
+
+Properties: `src` (attribute `src`) : string, default ""; `label` (attribute `label`) : string, default "3D model preview"
+Events: `stl-load`, `stl-error`
+CSS custom properties: `--ui-focus-ring`, `--ui-font-size-sm`, `--ui-primary`, `--ui-radius-sm`, `--ui-text-muted`
+
+Example:
+```html
+<!-- Fetches only when src is set: open it on demand, e.g. in a modal-dialog -->
+<stl-viewer src="/files/bracket.stl" label="Bracket" style="height: 16rem"></stl-viewer>
 ```
 
 ## <tab-bar>
