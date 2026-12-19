@@ -20,15 +20,19 @@ const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
 
 const relativeFormatter = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
 
-/** Formats `date` relative to `now` (e.g. "3 hours ago", "in 2 days"). */
-export function formatRelativeTime(date: Date, now: number = Date.now()): string {
+/** Formats `date` relative to `now` with the supplied formatter. */
+export function formatRelativeTime(
+  date: Date,
+  now: number = Date.now(),
+  formatter: Intl.RelativeTimeFormat = relativeFormatter,
+): string {
   const diffSeconds = (date.getTime() - now) / 1000;
   const absSeconds = Math.abs(diffSeconds);
   if (absSeconds < 60) return "just now";
   for (const [unit, secondsInUnit] of RELATIVE_UNITS) {
     if (absSeconds >= secondsInUnit) {
-      return relativeFormatter.format(Math.round(diffSeconds / secondsInUnit), unit);
+      return formatter.format(Math.round(diffSeconds / secondsInUnit), unit);
     }
   }
-  return relativeFormatter.format(Math.round(diffSeconds / 60), "minute");
+  return formatter.format(Math.round(diffSeconds / 60), "minute");
 }

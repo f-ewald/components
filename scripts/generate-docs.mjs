@@ -482,6 +482,7 @@ const EXAMPLES = {
   </form>
 </split-hero>`,
   "copy-link-button": `<copy-link-button value="https://example.com/listing/42" label="Copy listing link"></copy-link-button>`,
+  "browser-time": `<browser-time datetime="2026-07-17T07:00:00Z"></browser-time>`,
   "relative-time": `<relative-time datetime="2026-07-17T07:00:00Z"></relative-time>`,
   "distance-value": `<distance-value miles="5"></distance-value>`,
   "price-history-chart": `<price-history-chart></price-history-chart>

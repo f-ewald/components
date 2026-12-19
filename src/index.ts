@@ -35,6 +35,7 @@ export { parseStl } from "./utils/stl.js";
 export { SkipLink } from "./skip-link.js";
 export { SlidePanel } from "./slide-panel.js";
 export { CopyLinkButton } from "./copy-link-button.js";
+export { BrowserTime } from "./browser-time.js";
 export { RelativeTime } from "./relative-time.js";
 export { DistanceValue } from "./distance-value.js";
 export { PriceHistoryChart, type PricePoint } from "./price-history-chart.js";

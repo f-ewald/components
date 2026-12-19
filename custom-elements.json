@@ -4638,6 +4638,80 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/browser-time.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Displays a timestamp in the browser's local time zone. Hover or focus the\ntimestamp to show its English relative time in a tooltip.",
+          "name": "BrowserTime",
+          "members": [
+            {
+              "kind": "field",
+              "name": "datetime",
+              "type": {
+                "text": "string | null"
+              },
+              "default": "null",
+              "description": "ISO 8601 or SQLite UTC timestamp to display.",
+              "attribute": "datetime"
+            },
+            {
+              "kind": "field",
+              "name": "_now",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_refreshRelativeTime",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Refreshes relative time immediately before the tooltip becomes visible."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "datetime",
+              "type": {
+                "text": "string | null"
+              },
+              "default": "null",
+              "description": "ISO 8601 or SQLite UTC timestamp to display.",
+              "fieldName": "datetime"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "browser-time",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "BrowserTime",
+          "declaration": {
+            "name": "BrowserTime",
+            "module": "src/browser-time.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "browser-time",
+          "declaration": {
+            "name": "BrowserTime",
+            "module": "src/browser-time.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/button-group.ts",
       "declarations": [
         {
@@ -18082,6 +18156,14 @@
           "declaration": {
             "name": "CopyLinkButton",
             "module": "./copy-link-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "BrowserTime",
+          "declaration": {
+            "name": "BrowserTime",
+            "module": "./browser-time.js"
           }
         },
         {
@@ -36579,9 +36661,16 @@
               "type": {
                 "text": "number"
               }
+            },
+            {
+              "name": "formatter",
+              "default": "relativeFormatter",
+              "type": {
+                "text": "Intl.RelativeTimeFormat"
+              }
             }
           ],
-          "description": "Formats `date` relative to `now` (e.g. \"3 hours ago\", \"in 2 days\")."
+          "description": "Formats `date` relative to `now` with the supplied formatter."
         }
       ],
       "exports": [

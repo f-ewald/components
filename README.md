@@ -56,6 +56,7 @@ import "@f-ewald/components/roman-numeral.js";
 | `<blink-cursor>` | [API reference](https://f-ewald.github.io/components/docs/blink-cursor.html) |
 | `<blur-background>` | [API reference](https://f-ewald.github.io/components/docs/blur-background.html) |
 | `<breadcrumb-nav>` | [API reference](https://f-ewald.github.io/components/docs/breadcrumb-nav.html) |
+| `<browser-time>` | [API reference](https://f-ewald.github.io/components/docs/browser-time.html) |
 | `<button-group>` | [API reference](https://f-ewald.github.io/components/docs/button-group.html) |
 | `<calendar-day>` | [API reference](https://f-ewald.github.io/components/docs/calendar-day.html) |
 | `<calendar-entry>` | [API reference](https://f-ewald.github.io/components/docs/calendar-entry.html) |

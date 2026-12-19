@@ -524,6 +524,22 @@ Example:
 </script>
 ```
 
+## <browser-time>
+
+Displays a timestamp in the browser's local time zone. Hover or focus the
+timestamp to show its English relative time in a tooltip.
+
+Import: `import "@f-ewald/components/browser-time.js";`
+
+Properties: `datetime` (attribute `datetime`) : string | null, default null
+Events: none
+CSS custom properties: none
+
+Example:
+```html
+<browser-time datetime="2026-07-17T07:00:00Z"></browser-time>
+```
+
 ## <button-group>
 
 Single-select segmented control — a strip of buttons joined into one

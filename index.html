@@ -39,6 +39,7 @@
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#blink-cursor">blink-cursor</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#blur-background">blur-background</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#breadcrumb-nav">breadcrumb-nav</a>
+          <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#browser-time">browser-time</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#button-group">button-group</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#calendar-day">calendar-day</a>
           <a class="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100" href="#calendar-month">calendar-month</a>
@@ -629,6 +630,21 @@ import { iconBookOpen, iconGlobeAlt, iconServer } from "@f-ewald/components/icon
     console.log(e.detail.item.label, e.detail.index);
   });
 &lt;/script&gt;</code></pre>
+        </section>
+
+        <section id="browser-time" class="scroll-mt-8 border-b border-slate-100 py-10" data-testid="section-browser-time">
+          <h3 class="text-xl font-semibold text-slate-900"><a class="hover:underline" href="#browser-time">browser-time</a></h3>
+          <p class="mt-1 text-sm text-slate-500">
+            A timestamp in the browser's local time zone, with English relative time on hover or keyboard focus.
+          </p>
+          <div class="mt-6 demo-example rounded-lg border border-slate-200 p-6">
+            <p class="text-sm text-slate-900">
+              Model snapshot: <browser-time data-testid="browser-time-demo" datetime="2026-07-17T07:00:00Z"></browser-time>
+            </p>
+          </div>
+          <pre class="usage mt-4"><code>import "@f-ewald/components/browser-time.js";
+
+&lt;browser-time datetime="2026-07-17T07:00:00Z"&gt;&lt;/browser-time&gt;</code></pre>
         </section>
 
         <section id="button-group" class="scroll-mt-8 border-b border-slate-100 py-10" data-testid="section-button-group">
