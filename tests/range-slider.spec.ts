@@ -55,4 +55,32 @@ test.describe("range-slider", () => {
     });
     expect(entries).toEqual({ before: ["field"], after: [] });
   });
+
+  test("forwards label, value-text, and delegates focus to its inner range input", async ({ page }) => {
+    await page.goto("/");
+    const result = await page.evaluate(async () => {
+      const label = document.createElement("label");
+      label.htmlFor = "a11y-slider";
+      label.textContent = "Max. Warmmiete";
+      const el = document.createElement("range-slider");
+      el.id = "a11y-slider";
+      el.setAttribute("label", "Max. Warmmiete");
+      el.setAttribute("value-text", "1.500 €");
+      el.value = 1500;
+      document.body.append(label, el);
+      await el.updateComplete;
+      label.click();
+      const inner = el.shadowRoot!.querySelector("input")!;
+      return {
+        ariaLabel: inner.getAttribute("aria-label"),
+        ariaValueText: inner.getAttribute("aria-valuetext"),
+        innerFocused: el.shadowRoot!.activeElement === inner,
+      };
+    });
+    expect(result).toEqual({
+      ariaLabel: "Max. Warmmiete",
+      ariaValueText: "1.500 €",
+      innerFocused: true,
+    });
+  });
 });

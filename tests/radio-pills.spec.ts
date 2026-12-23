@@ -44,4 +44,17 @@ test.describe("radio-pills", () => {
     await expect(input).toHaveCSS("width", "16px");
     await expect(input).toHaveCSS("height", "16px");
   });
+
+  test("exposes role=radiogroup and aria-label when label is set", async ({ page }) => {
+    await page.goto("/");
+    const pills = page.locator("#radio-pills-demo");
+    const options = pills.locator(".options");
+    await expect(options).not.toHaveAttribute("role", "radiogroup");
+
+    await pills.evaluate((element) => {
+      element.setAttribute("label", "Map style");
+    });
+    await expect(options).toHaveAttribute("role", "radiogroup");
+    await expect(options).toHaveAttribute("aria-label", "Map style");
+  });
 });

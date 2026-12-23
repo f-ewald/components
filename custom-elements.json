@@ -25357,6 +25357,96 @@
             },
             {
               "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Photo gallery\"",
+              "description": "Accessible label for the gallery region (`aria-label`).",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "previousLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Previous image\"",
+              "description": "Accessible label for the previous-image button.",
+              "attribute": "previous-label"
+            },
+            {
+              "kind": "field",
+              "name": "nextLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Next image\"",
+              "description": "Accessible label for the next-image button.",
+              "attribute": "next-label"
+            },
+            {
+              "kind": "field",
+              "name": "indicatorsLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Choose image\"",
+              "description": "Accessible label for the slide indicator group.",
+              "attribute": "indicators-label"
+            },
+            {
+              "kind": "field",
+              "name": "indicatorLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Show image {index} of {total}\"",
+              "description": "Accessible label template for each indicator button (`{index}` and `{total}`).",
+              "attribute": "indicator-label"
+            },
+            {
+              "kind": "field",
+              "name": "pauseLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Pause slideshow\"",
+              "description": "Accessible label for the autoplay button when playing.",
+              "attribute": "pause-label"
+            },
+            {
+              "kind": "field",
+              "name": "resumeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Resume slideshow\"",
+              "description": "Accessible label for the autoplay button when paused.",
+              "attribute": "resume-label"
+            },
+            {
+              "kind": "field",
+              "name": "playText",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Play\"",
+              "description": "Visible text for the autoplay button when paused.",
+              "attribute": "play-text"
+            },
+            {
+              "kind": "field",
+              "name": "pauseText",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Pause\"",
+              "description": "Visible text for the autoplay button when playing.",
+              "attribute": "pause-text"
+            },
+            {
+              "kind": "field",
               "name": "_galleryItems",
               "type": {
                 "text": "GalleryItem[]"
@@ -25807,6 +25897,31 @@
             },
             {
               "kind": "method",
+              "name": "_formatIndicatorLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "itemCount",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Formats the accessible label for one indicator button."
+            },
+            {
+              "kind": "method",
               "name": "_renderFooter",
               "privacy": "private",
               "parameters": [
@@ -25910,6 +26025,87 @@
               "default": "\"cover\"",
               "description": "How images fit within the stable viewport.",
               "fieldName": "objectFit"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Photo gallery\"",
+              "description": "Accessible label for the gallery region (`aria-label`).",
+              "fieldName": "label"
+            },
+            {
+              "name": "previous-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Previous image\"",
+              "description": "Accessible label for the previous-image button.",
+              "fieldName": "previousLabel"
+            },
+            {
+              "name": "next-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Next image\"",
+              "description": "Accessible label for the next-image button.",
+              "fieldName": "nextLabel"
+            },
+            {
+              "name": "indicators-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Choose image\"",
+              "description": "Accessible label for the slide indicator group.",
+              "fieldName": "indicatorsLabel"
+            },
+            {
+              "name": "indicator-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Show image {index} of {total}\"",
+              "description": "Accessible label template for each indicator button (`{index}` and `{total}`).",
+              "fieldName": "indicatorLabel"
+            },
+            {
+              "name": "pause-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Pause slideshow\"",
+              "description": "Accessible label for the autoplay button when playing.",
+              "fieldName": "pauseLabel"
+            },
+            {
+              "name": "resume-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Resume slideshow\"",
+              "description": "Accessible label for the autoplay button when paused.",
+              "fieldName": "resumeLabel"
+            },
+            {
+              "name": "play-text",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Play\"",
+              "description": "Visible text for the autoplay button when paused.",
+              "fieldName": "playText"
+            },
+            {
+              "name": "pause-text",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Pause\"",
+              "description": "Visible text for the autoplay button when playing.",
+              "fieldName": "pauseText"
             }
           ],
           "superclass": {
@@ -26855,6 +27051,16 @@
             },
             {
               "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Accessible group name; sets `role=\"radiogroup\"` and `aria-label` when non-empty.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
               "name": "#name",
               "privacy": "private",
               "readonly": true,
@@ -26901,6 +27107,15 @@
               "default": "false",
               "description": "Disables every native radio in the group.",
               "fieldName": "disabled"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Accessible group name; sets `role=\"radiogroup\"` and `aria-label` when non-empty.",
+              "fieldName": "label"
             }
           ],
           "superclass": {
@@ -26947,6 +27162,15 @@
               },
               "static": true,
               "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "shadowRootOptions",
+              "type": {
+                "text": "object"
+              },
+              "static": true,
+              "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }"
             },
             {
               "kind": "field",
@@ -27008,6 +27232,26 @@
               "default": "\"\"",
               "description": "Form field name.",
               "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Accessible name forwarded to the shadow `<input type=\"range\">` (`aria-label`).",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "valueText",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Optional human-readable `aria-valuetext` (e.g. formatted currency or units).",
+              "attribute": "value-text"
             },
             {
               "kind": "field",
@@ -27204,6 +27448,24 @@
               "default": "\"\"",
               "description": "Form field name.",
               "fieldName": "name"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Accessible name forwarded to the shadow `<input type=\"range\">` (`aria-label`).",
+              "fieldName": "label"
+            },
+            {
+              "name": "value-text",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Optional human-readable `aria-valuetext` (e.g. formatted currency or units).",
+              "fieldName": "valueText"
             }
           ],
           "superclass": {

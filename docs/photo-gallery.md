@@ -49,6 +49,15 @@ import "@f-ewald/components/photo-gallery.js";
 | `paused` | `paused` | `boolean` | `false` | Whether autoplay is explicitly paused. |
 | `aspectRatio` | `aspect-ratio` | `string` | `"16 / 9"` | CSS aspect ratio used by the image viewport. |
 | `objectFit` | `object-fit` | `PhotoGalleryObjectFit` | `"cover"` | How images fit within the stable viewport. |
+| `label` | `label` | `string` | `"Photo gallery"` | Accessible label for the gallery region (`aria-label`). |
+| `previousLabel` | `previous-label` | `string` | `"Previous image"` | Accessible label for the previous-image button. |
+| `nextLabel` | `next-label` | `string` | `"Next image"` | Accessible label for the next-image button. |
+| `indicatorsLabel` | `indicators-label` | `string` | `"Choose image"` | Accessible label for the slide indicator group. |
+| `indicatorLabel` | `indicator-label` | `string` | `"Show image {index} of {total}"` | Accessible label template for each indicator button (`{index}` and `{total}`). |
+| `pauseLabel` | `pause-label` | `string` | `"Pause slideshow"` | Accessible label for the autoplay button when playing. |
+| `resumeLabel` | `resume-label` | `string` | `"Resume slideshow"` | Accessible label for the autoplay button when paused. |
+| `playText` | `play-text` | `string` | `"Play"` | Visible text for the autoplay button when paused. |
+| `pauseText` | `pause-text` | `string` | `"Pause"` | Visible text for the autoplay button when playing. |
 
 ## Events
 

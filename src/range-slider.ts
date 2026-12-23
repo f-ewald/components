@@ -1,5 +1,6 @@
 import { LitElement, css, html, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 import { tokens } from "./tokens.js";
 
 /**
@@ -20,6 +21,11 @@ import { tokens } from "./tokens.js";
 @customElement("range-slider")
 export class RangeSlider extends LitElement {
   static formAssociated = true;
+
+  static override shadowRootOptions = {
+    ...LitElement.shadowRootOptions,
+    delegatesFocus: true,
+  };
 
   static override styles = [
     tokens,
@@ -142,6 +148,10 @@ export class RangeSlider extends LitElement {
   @property({ type: Boolean, reflect: true }) disabled = false;
   /** Form field name. */
   @property() name = "";
+  /** Accessible name forwarded to the shadow `<input type="range">` (`aria-label`). */
+  @property() label = "";
+  /** Optional human-readable `aria-valuetext` (e.g. formatted currency or units). */
+  @property({ attribute: "value-text" }) valueText = "";
 
   @state() private _formDisabled = false;
 
@@ -209,6 +219,8 @@ export class RangeSlider extends LitElement {
         max=${this.max}
         step=${this.step}
         .value=${String(this.value)}
+        aria-label=${ifDefined(this.label || undefined)}
+        aria-valuetext=${ifDefined(this.valueText || undefined)}
         ?disabled=${this.#isDisabled}
         @input=${(e: Event) => this.#onInput(e)}
         @change=${(e: Event) => this.#onChange(e)}

@@ -82,6 +82,33 @@ export class PhotoGallery extends LitElement {
   @property({ attribute: "object-fit" })
   objectFit: PhotoGalleryObjectFit = "cover";
 
+  /** Accessible label for the gallery region (`aria-label`). */
+  @property() label = "Photo gallery";
+
+  /** Accessible label for the previous-image button. */
+  @property({ attribute: "previous-label" }) previousLabel = "Previous image";
+
+  /** Accessible label for the next-image button. */
+  @property({ attribute: "next-label" }) nextLabel = "Next image";
+
+  /** Accessible label for the slide indicator group. */
+  @property({ attribute: "indicators-label" }) indicatorsLabel = "Choose image";
+
+  /** Accessible label template for each indicator button (`{index}` and `{total}`). */
+  @property({ attribute: "indicator-label" }) indicatorLabel = "Show image {index} of {total}";
+
+  /** Accessible label for the autoplay button when playing. */
+  @property({ attribute: "pause-label" }) pauseLabel = "Pause slideshow";
+
+  /** Accessible label for the autoplay button when paused. */
+  @property({ attribute: "resume-label" }) resumeLabel = "Resume slideshow";
+
+  /** Visible text for the autoplay button when paused. */
+  @property({ attribute: "play-text" }) playText = "Play";
+
+  /** Visible text for the autoplay button when playing. */
+  @property({ attribute: "pause-text" }) pauseText = "Pause";
+
   @queryAssignedElements({ selector: "gallery-item" })
   private readonly _galleryItems!: GalleryItem[];
 
@@ -587,6 +614,13 @@ export class PhotoGallery extends LitElement {
     `;
   }
 
+  /** Formats the accessible label for one indicator button. */
+  private _formatIndicatorLabel(index: number, itemCount: number): string {
+    return this.indicatorLabel
+      .replace("{index}", String(index + 1))
+      .replace("{total}", String(itemCount));
+  }
+
   /** Renders enabled counter, indicator, and autoplay controls. */
   private _renderFooter(itemCount: number) {
     const showIndicators = this.showIndicators && itemCount > 1;
@@ -600,14 +634,14 @@ export class PhotoGallery extends LitElement {
           : nothing}
         ${showIndicators
           ? html`
-              <div class="indicators" role="group" aria-label="Choose image">
+              <div class="indicators" role="group" aria-label=${this.indicatorsLabel}>
                 ${this._galleryItems.map(
                   (_item, index) => html`
                     <button
                       class="indicator"
                       type="button"
-                      aria-label="Show image ${index + 1} of ${itemCount}"
-                      aria-current=${String(index === this.currentIndex)}
+                      aria-label=${this._formatIndicatorLabel(index, itemCount)}
+                      aria-current=${index === this.currentIndex ? "true" : nothing}
                       @click=${() => this._goTo(index, "indicator")}
                     ></button>
                   `,
@@ -620,10 +654,10 @@ export class PhotoGallery extends LitElement {
               <button
                 class="autoplay-button"
                 type="button"
-                aria-label=${this.paused ? "Resume slideshow" : "Pause slideshow"}
+                aria-label=${this.paused ? this.resumeLabel : this.pauseLabel}
                 @click=${this._togglePaused}
               >
-                ${this.paused ? "Play" : "Pause"}
+                ${this.paused ? this.playText : this.pauseText}
               </button>
             `
           : nothing}
@@ -651,7 +685,7 @@ export class PhotoGallery extends LitElement {
         class="gallery"
         role="region"
         aria-roledescription="carousel"
-        aria-label="Photo gallery"
+        aria-label=${this.label}
         tabindex="0"
         @keydown=${this._handleKeyDown}
         @mouseenter=${this._handleMouseEnter}
@@ -681,7 +715,7 @@ export class PhotoGallery extends LitElement {
                           <button
                             class="arrow-button previous"
                             type="button"
-                            aria-label="Previous image"
+                            aria-label=${this.previousLabel}
                             @click=${() => this._showPrevious()}
                           >
                             ${iconChevronLeft(18)}
@@ -689,7 +723,7 @@ export class PhotoGallery extends LitElement {
                           <button
                             class="arrow-button next"
                             type="button"
-                            aria-label="Next image"
+                            aria-label=${this.nextLabel}
                             @click=${() => this._showNext()}
                           >
                             ${iconChevronRight(18)}

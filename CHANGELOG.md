@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Accessibility improvements (1.61.0): `<range-slider>` now delegates focus (`delegatesFocus: true`) and forwards
+  optional `label` (`aria-label`) and `value-text` (`aria-valuetext`) to its shadow `<input type="range">`;
+  `<photo-gallery>` adds optional localization attributes (`label`, `previous-label`, `next-label`, `indicators-label`,
+  `indicator-label`, `pause-label`, `resume-label`, `play-text`, `pause-text`) and omits `aria-current` on inactive
+  indicators; `<radio-pills>` adds an optional `label` attribute that sets `role="radiogroup"` and `aria-label`.
+
 - New `<stl-viewer>` (1.58.1): flat-shaded, drag- and arrow-key-rotatable preview of a binary or ASCII STL model,
   drawn with WebGL and no 3D dependency. Fetches `src` only when set (meant for on-demand previews), fires
   `stl-load`/`stl-error`, and is colored by `--stl-viewer-color`. `parseStl()` is exported too. New `iconPhoto`. `modal-dialog`'s docs

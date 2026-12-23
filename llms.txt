@@ -2474,7 +2474,7 @@ total height stays constant as it cycles — it never shifts the page below it.
 
 Import: `import "@f-ewald/components/photo-gallery.js";`
 
-Properties: `currentIndex` (attribute `current-index`) : number, default 0; `delay` (attribute `delay`) : number, default 0; `showControls` (attribute `show-controls`) : boolean, default true; `showCounter` (attribute `show-counter`) : boolean, default false; `showIndicators` (attribute `show-indicators`) : boolean, default false; `showAutoplayControl` (attribute `show-autoplay-control`) : boolean, default true; `paused` (attribute `paused`) : boolean, default false; `aspectRatio` (attribute `aspect-ratio`) : string, default "16 / 9"; `objectFit` (attribute `object-fit`) : PhotoGalleryObjectFit, default "cover"
+Properties: `currentIndex` (attribute `current-index`) : number, default 0; `delay` (attribute `delay`) : number, default 0; `showControls` (attribute `show-controls`) : boolean, default true; `showCounter` (attribute `show-counter`) : boolean, default false; `showIndicators` (attribute `show-indicators`) : boolean, default false; `showAutoplayControl` (attribute `show-autoplay-control`) : boolean, default true; `paused` (attribute `paused`) : boolean, default false; `aspectRatio` (attribute `aspect-ratio`) : string, default "16 / 9"; `objectFit` (attribute `object-fit`) : PhotoGalleryObjectFit, default "cover"; `label` (attribute `label`) : string, default "Photo gallery"; `previousLabel` (attribute `previous-label`) : string, default "Previous image"; `nextLabel` (attribute `next-label`) : string, default "Next image"; `indicatorsLabel` (attribute `indicators-label`) : string, default "Choose image"; `indicatorLabel` (attribute `indicator-label`) : string, default "Show image {index} of {total}"; `pauseLabel` (attribute `pause-label`) : string, default "Pause slideshow"; `resumeLabel` (attribute `resume-label`) : string, default "Resume slideshow"; `playText` (attribute `play-text`) : string, default "Play"; `pauseText` (attribute `pause-text`) : string, default "Pause"
 Events: `slide-change`
 CSS custom properties: `--ui-border`, `--ui-border-width`, `--ui-focus-ring`, `--ui-font`, `--ui-font-size`, `--ui-font-size-sm`, `--ui-line-height-normal`, `--ui-line-height-tight`, `--ui-overlay`, `--ui-overlay-text`, `--ui-primary`, `--ui-radius`, `--ui-radius-pill`, `--ui-radius-sm`, `--ui-surface`, `--ui-surface-muted`, `--ui-text`, `--ui-text-muted`
 
@@ -2674,7 +2674,7 @@ with `button-group`/`pagination-nav`'s equivalents.
 
 Import: `import "@f-ewald/components/radio-pills.js";`
 
-Properties: `options` (JS property only) : RadioPillOption[], default []; `value` (attribute `value`) : string, default ""; `disabled` (attribute `disabled`) : boolean, default false
+Properties: `options` (JS property only) : RadioPillOption[], default []; `value` (attribute `value`) : string, default ""; `disabled` (attribute `disabled`) : boolean, default false; `label` (attribute `label`) : string, default ""
 Events: `change`
 CSS custom properties: `--ui-border`, `--ui-border-width`, `--ui-button-accent`, `--ui-button-highlight`, `--ui-button-secondary-surface-muted`, `--ui-focus-ring`, `--ui-font`, `--ui-font-size-sm`, `--ui-line-height-tight`, `--ui-primary`, `--ui-radius-pill`, `--ui-surface`, `--ui-surface-muted`, `--ui-text`
 
@@ -2705,7 +2705,7 @@ value readout next to it (see the playground example), matching
 
 Import: `import "@f-ewald/components/range-slider.js";`
 
-Properties: `min` (attribute `min`) : number, default 0; `max` (attribute `max`) : number, default 100; `step` (attribute `step`) : number, default 1; `value` (attribute `value`) : number, default 0; `disabled` (attribute `disabled`) : boolean, default false; `name` (attribute `name`) : string, default ""
+Properties: `min` (attribute `min`) : number, default 0; `max` (attribute `max`) : number, default 100; `step` (attribute `step`) : number, default 1; `value` (attribute `value`) : number, default 0; `disabled` (attribute `disabled`) : boolean, default false; `name` (attribute `name`) : string, default ""; `label` (attribute `label`) : string, default ""; `valueText` (attribute `value-text`) : string, default ""
 Events: `input`, `change`
 CSS custom properties: `--ui-button-accent`, `--ui-button-background`, `--ui-button-highlight`, `--ui-focus-ring`, `--ui-primary`, `--ui-radius-circle`, `--ui-radius-pill`, `--ui-surface`, `--ui-surface-muted`, `--ui-text-muted`
 

@@ -322,4 +322,23 @@ test.describe("photo-gallery", () => {
     await expect(gallery.locator("figcaption")).toHaveCount(1);
     await expect(gallery.locator("figcaption")).toHaveText("");
   });
+
+  test("supports localized ARIA labels and omits aria-current on inactive indicators", async ({ page }) => {
+    const gallery = await openWithoutAutoplay(page);
+    await gallery.evaluate((element) => {
+      element.setAttribute("label", "Bildergalerie");
+      element.setAttribute("previous-label", "Vorheriges Bild");
+      element.setAttribute("next-label", "Nächstes Bild");
+      element.setAttribute("indicators-label", "Bild auswählen");
+      element.setAttribute("indicator-label", "Bild {index} von {total} anzeigen");
+    });
+
+    await expect(gallery.locator(".gallery")).toHaveAttribute("aria-label", "Bildergalerie");
+    await expect(gallery.locator(".previous")).toHaveAttribute("aria-label", "Vorheriges Bild");
+    await expect(gallery.locator(".next")).toHaveAttribute("aria-label", "Nächstes Bild");
+    await expect(gallery.locator(".indicators")).toHaveAttribute("aria-label", "Bild auswählen");
+    await expect(gallery.locator(".indicator").nth(0)).toHaveAttribute("aria-label", "Bild 1 von 3 anzeigen");
+    await expect(gallery.locator(".indicator").nth(0)).toHaveAttribute("aria-current", "true");
+    await expect(gallery.locator(".indicator").nth(1)).not.toHaveAttribute("aria-current", "false");
+  });
 });

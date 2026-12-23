@@ -36,6 +36,8 @@ import "@f-ewald/components/range-slider.js";
 | `value` | `value` | `number` | `0` | Current value. |
 | `disabled` | `disabled` | `boolean` | `false` | Disables interaction; merged with an ancestor `<fieldset disabled>`. |
 | `name` | `name` | `string` | `""` | Form field name. |
+| `label` | `label` | `string` | `""` | Accessible name forwarded to the shadow `<input type="range">` (`aria-label`). |
+| `valueText` | `value-text` | `string` | `""` | Optional human-readable `aria-valuetext` (e.g. formatted currency or units). |
 
 ## Events
 

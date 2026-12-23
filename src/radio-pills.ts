@@ -1,5 +1,6 @@
-import { LitElement, css, html } from "lit";
+import { LitElement, css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 import { repeat } from "lit/directives/repeat.js";
 import { tokens } from "./tokens.js";
 
@@ -115,6 +116,8 @@ export class RadioPills extends LitElement {
   @property() value = "";
   /** Disables every native radio in the group. */
   @property({ type: Boolean }) disabled = false;
+  /** Accessible group name; sets `role="radiogroup"` and `aria-label` when non-empty. */
+  @property() label = "";
 
   readonly #name = `radio-pills-${++instanceCount}`;
 
@@ -125,8 +128,13 @@ export class RadioPills extends LitElement {
   }
 
   override render() {
+    const groupLabel = this.label.trim();
     return html`
-      <div class="options">
+      <div
+        class="options"
+        role=${groupLabel ? "radiogroup" : nothing}
+        aria-label=${ifDefined(groupLabel || undefined)}
+      >
         ${repeat(
           this.options,
           (opt) => opt.value,

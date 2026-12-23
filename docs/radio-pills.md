@@ -40,6 +40,7 @@ import "@f-ewald/components/radio-pills.js";
 | `options` | _(JS property only)_ | `RadioPillOption[]` | `[]` | Options to render, one pill each. |
 | `value` | `value` | `string` | `""` | Currently selected value. |
 | `disabled` | `disabled` | `boolean` | `false` | Disables every native radio in the group. |
+| `label` | `label` | `string` | `""` | Accessible group name; sets `role="radiogroup"` and `aria-label` when non-empty. |
 
 ## Events
 
