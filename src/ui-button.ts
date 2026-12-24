@@ -1,4 +1,4 @@
-import { LitElement, css, html } from "lit";
+import { LitElement, css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { iconArrowPath } from "./icons.js";
 import { tokens } from "./tokens.js";
@@ -321,6 +321,10 @@ export class UiButton extends LitElement {
   @property({ type: Boolean }) disabled = false;
   /** Shows a spinner in place of the icon slot and disables the control. */
   @property({ type: Boolean }) busy = false;
+  /** Optional `aria-expanded` state forwarded to the inner `<button>` for disclosure triggers. */
+  @property({ attribute: false }) expanded: boolean | null = null;
+  /** Optional `aria-haspopup` value forwarded to the inner `<button>` (e.g. `"dialog"`, `"menu"`). */
+  @property() haspopup: string | null = null;
 
   /** Drives submit/reset on the ancestor form via ElementInternals, since a shadow-DOM button can't do it natively. */
   private _onClick() {
@@ -358,6 +362,8 @@ export class UiButton extends LitElement {
         type="button"
         ?disabled=${isDisabled}
         aria-busy=${this.busy ? "true" : "false"}
+        aria-expanded=${this.expanded === null ? nothing : String(this.expanded)}
+        aria-haspopup=${this.haspopup ?? nothing}
         @click=${this._onClick}
       >
         <span class="spin" aria-hidden="true" ?hidden=${!this.busy}>${iconArrowPath(14)}</span>

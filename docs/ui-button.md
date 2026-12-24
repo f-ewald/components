@@ -83,6 +83,8 @@ import "@f-ewald/components/ui-button.js";
 | `type` | `type` | `"button" | "submit" | "reset"` | `"button"` | Native button `type`. Ignored when `href` is set. |
 | `disabled` | `disabled` | `boolean` | `false` | Disables the control and dims it. |
 | `busy` | `busy` | `boolean` | `false` | Shows a spinner in place of the icon slot and disables the control. |
+| `expanded` | _(JS property only)_ | `boolean | null` | `null` | Optional `aria-expanded` state forwarded to the inner `<button>` for disclosure triggers. |
+| `haspopup` | `haspopup` | `string | null` | `null` | Optional `aria-haspopup` value forwarded to the inner `<button>` (e.g. `"dialog"`, `"menu"`). |
 
 ## Events
 

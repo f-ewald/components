@@ -16,7 +16,8 @@ import {
   DAG_LABEL_OFFSET,
   DAG_EDGE_LABEL_HEIGHT,
   DAG_LABEL_OFFSET_PLAIN,
-  DAG_NODE_HEIGHT,
+  DAG_MAX_NODE_WIDTH,
+  DAG_SUBLABEL_SCALE,
   layoutDag,
   type DagDirection,
   type DagLayout,
@@ -28,18 +29,50 @@ import {
 
 export type { DagDirection } from "./utils/dag-layout.js";
 
+/** Small circular badge drawn on the top-right corner of a node, e.g. a tier or count. */
+export interface DagNodeBadge {
+  /** Short text shown inside the circle, typically 1–2 characters (e.g. `"0"`, `"3"`). */
+  text: string;
+  /** Fill color of the circle (any CSS color); defaults to `--ui-text-muted`. */
+  color?: string;
+  /** Text color inside the circle (any CSS color); defaults to `--ui-surface`. */
+  textColor?: string;
+  /** Optional tooltip and accessible suffix describing the badge (e.g. `"Ring 0"`). */
+  title?: string;
+}
+
+/** Compact inline horizontal bar drawn on the second row of a node, e.g. for share or impact. */
+export interface DagNodeMeter {
+  /** Current value, clamped to `[0, max]`. */
+  value: number;
+  /** Upper bound represented by a full bar; defaults to `100`. */
+  max?: number;
+  /** Optional short text centered on the bar (e.g. `"+39%"`), drawn with a light outline for legibility. */
+  label?: string;
+  /** Fill color of the bar (any CSS color); defaults to `--dag-highlight-color`. */
+  color?: string;
+  /** Optional tooltip and accessible description of the meter value. */
+  title?: string;
+}
+
 /** One node of a `dag-graph`. */
 export interface DagNode {
   /** Unique id, referenced by edges and by `selected`. */
   id: string;
   /** Text shown on the node; long labels are shortened with an ellipsis (the full text is the tooltip). */
   label: string;
+  /** Optional secondary row shown below `label` in lighter text, e.g. a metric or status detail. */
+  sublabel?: string;
+  /** Optional inline horizontal bar shown on the second row below `label`; takes precedence over `sublabel`. */
+  meter?: DagNodeMeter;
   /** Key into `kinds`, which supplies the node's icon, color, and border style. */
   kind?: string;
   /** Draws the node faded with a dotted border, e.g. for data that is incomplete or unavailable. */
   muted?: boolean;
   /** Emphasizes the node, e.g. as part of a highlighted path or cycle. */
   highlighted?: boolean;
+  /** Optional small circular badge shown on the top-right corner of the node. */
+  badge?: DagNodeBadge;
 }
 
 /** One directed edge of a `dag-graph`, pointing from `source` to `target`. */
@@ -118,6 +151,11 @@ interface StyledEdge {
 }
 
 const ICON_SIZE = 14;
+const BADGE_RADIUS = 6.5;
+const BADGE_OFFSET_X = -1.5;
+const BADGE_OFFSET_Y = 2;
+const METER_HEIGHT = 11;
+const METER_RIGHT_PADDING = 10;
 const MIN_SCALE = 0.05;
 const MAX_SCALE = 3;
 const FIT_PADDING = 24;
@@ -161,6 +199,7 @@ const route = line<DagPoint>()
  * @fires node-select - A node was clicked or activated with the keyboard; `detail` is `{ id }`.
  * @fires direction-change - The toolbar's direction control flipped `direction`; `detail` is `{ direction }`.
  * @slot empty - Shown when there are no nodes.
+ * @slot toolbar - Extra controls placed at the start of the top-right graph toolbar.
  */
 @customElement("dag-graph")
 export class DagGraph extends LitElement {
@@ -197,9 +236,17 @@ export class DagGraph extends LitElement {
   /** Presents a static picture: always fitted, with panning, zooming, and the toolbar turned off. */
   @property({ type: Boolean, reflect: true, attribute: "static" }) isStatic = false;
 
+  /** Draws every node at the widest node's width (up to `maxNodeWidth`) while keeping node heights dynamic. */
+  @property({ type: Boolean, reflect: true, attribute: "uniform-width" }) uniformWidth = false;
+
+  /** Maximum width of a node card, in pixels (at least `48`); defaults to `200`. */
+  @property({ type: Number, reflect: true, attribute: "max-node-width" }) maxNodeWidth = DAG_MAX_NODE_WIDTH;
+
   @state() private _view: View = { x: 0, y: 0, k: 1 };
   @state() private _hovered: string | null = null;
+  @state() private _focusedNode: string | null = null;
   @state() private _panning = false;
+  @state() private _hasToolbarSlot = false;
 
   @query("svg") private _svg!: SVGSVGElement;
 
@@ -260,6 +307,7 @@ export class DagGraph extends LitElement {
         top: 0.5rem;
         right: 0.5rem;
         display: flex;
+        align-items: center;
         gap: 0.25rem;
         padding: 0.25rem;
         background:
@@ -270,6 +318,12 @@ export class DagGraph extends LitElement {
         box-shadow:
           var(--ui-button-highlight, 0 0 0 0 transparent),
           var(--ui-shadow, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1));
+      }
+      .toolbar-divider {
+        width: 1px;
+        align-self: stretch;
+        margin: 0.25rem 0;
+        background: var(--ui-border, #e2e8f0);
       }
       svg:focus-visible {
         box-shadow: var(--ui-focus-ring, 0 0 0 3px rgb(79 70 229 / 0.35));
@@ -361,7 +415,7 @@ export class DagGraph extends LitElement {
       .gloss-end {
         stop-color: var(--ui-button-secondary-gloss-end, var(--ui-surface, #ffffff));
       }
-      .node rect {
+      .node > rect {
         rx: var(--ui-radius-sm, 0.25rem);
         fill: var(--dag-node-background, url(#node-fill));
         stroke: color-mix(
@@ -371,20 +425,22 @@ export class DagGraph extends LitElement {
         );
         stroke-width: 1;
       }
-      .node.dashed rect {
+      .node.dashed > rect {
         stroke-dasharray: 4 2;
       }
-      .node.muted rect {
+      .node.muted > rect {
         fill: var(--ui-surface-muted, #f8fafc);
         stroke: var(--ui-text-muted, #64748b);
         stroke-opacity: 0.6;
         stroke-dasharray: 1.5 2;
       }
       .node.muted .icon,
-      .node.muted .label {
+      .node.muted .label,
+      .node.muted .sublabel,
+      .node.muted .node-meter {
         opacity: 0.6;
       }
-      .node.selected rect {
+      .node.selected > rect {
         fill: color-mix(
           in srgb,
           var(--dag-selected-color, var(--ui-warning, #d97706)) 15%,
@@ -394,13 +450,13 @@ export class DagGraph extends LitElement {
         stroke-opacity: 1;
         stroke-width: 1.5;
       }
-      .node.highlighted rect {
+      .node.highlighted > rect {
         stroke: var(--dag-highlight-color, var(--ui-danger, #dc2626));
         stroke-opacity: 1;
         stroke-width: 1.5;
       }
-      .node:hover rect,
-      .node:focus-visible rect {
+      .node:hover > rect,
+      .node:focus-visible > rect {
         stroke: var(--ui-primary, #4f46e5);
         stroke-opacity: 1;
         stroke-width: 2;
@@ -410,6 +466,53 @@ export class DagGraph extends LitElement {
       }
       .label {
         fill: var(--dag-node-text, var(--ui-text, #0f172a));
+        dominant-baseline: central;
+        pointer-events: none;
+      }
+      .sublabel {
+        fill: var(--ui-text-muted, #64748b);
+        dominant-baseline: central;
+        pointer-events: none;
+      }
+      .node-meter rect.meter-track {
+        rx: 2.5;
+        fill: color-mix(
+          in srgb,
+          var(--_dag-meter-color, var(--dag-highlight-color, var(--ui-primary, #4f46e5))) 12%,
+          var(--ui-surface, #ffffff)
+        );
+        stroke: color-mix(
+          in srgb,
+          var(--_dag-meter-color, var(--dag-highlight-color, var(--ui-primary, #4f46e5))) 30%,
+          transparent
+        );
+        stroke-width: 0.75;
+      }
+      .node-meter rect.meter-fill {
+        rx: 2.5;
+        fill: var(--_dag-meter-color, var(--dag-highlight-color, var(--ui-primary, #4f46e5)));
+        stroke: none;
+      }
+      .node-meter text.meter-label {
+        fill: var(--dag-node-text, var(--ui-text, #0f172a));
+        stroke: var(--ui-surface, #ffffff);
+        stroke-width: 3px;
+        stroke-linejoin: round;
+        paint-order: stroke fill;
+        font-weight: var(--ui-font-weight-semibold, 600);
+        text-anchor: middle;
+        dominant-baseline: central;
+        pointer-events: none;
+      }
+      .node-badge circle {
+        fill: var(--_dag-badge-color, var(--ui-text-muted, #64748b));
+        stroke: var(--ui-surface, #ffffff);
+        stroke-width: 1.25;
+      }
+      .node-badge text {
+        fill: var(--_dag-badge-text, var(--ui-surface, #ffffff));
+        font-weight: var(--ui-font-weight-semibold, 600);
+        text-anchor: middle;
         dominant-baseline: central;
         pointer-events: none;
       }
@@ -444,9 +547,28 @@ export class DagGraph extends LitElement {
         color: var(--dag-kind-color, var(--ui-primary, #4f46e5));
       }
       @media (forced-colors: active) {
-        .node:focus-visible rect,
-        .node.selected rect {
+        .node:focus-visible > rect,
+        .node.selected > rect,
+        .node.highlighted > rect {
           stroke: Highlight;
+        }
+        .node-meter rect.meter-track {
+          fill: Canvas;
+          stroke: CanvasText;
+        }
+        .node-meter rect.meter-fill {
+          fill: Highlight;
+        }
+        .node-meter text.meter-label {
+          fill: CanvasText;
+          stroke: Canvas;
+        }
+        .node-badge circle {
+          fill: CanvasText;
+          stroke: Canvas;
+        }
+        .node-badge text {
+          fill: Canvas;
         }
         svg:focus-visible {
           outline: 2px solid CanvasText;
@@ -474,7 +596,7 @@ export class DagGraph extends LitElement {
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
-    if (changed.has("nodes") || changed.has("edges") || changed.has("direction") || changed.has("kinds")) {
+    if (this._layoutChanged(changed)) {
       this._relayout();
     }
   }
@@ -487,14 +609,35 @@ export class DagGraph extends LitElement {
   /** Fits the whole graph into view, never enlarging it beyond 100%. */
   fit(): void {
     if (!this._layout.nodes.length || !this._size.width) return;
+    const badged = new Set(this.nodes.filter((node) => node.badge?.text?.trim()).map((node) => node.id));
+    const badgeTop = Math.max(0, BADGE_RADIUS - BADGE_OFFSET_Y);
+    const badgeRight = Math.max(0, BADGE_RADIUS + BADGE_OFFSET_X);
     const boxes = [
-      ...this._layout.nodes.map((node) => ({ ...node, height: DAG_NODE_HEIGHT })),
-      ...this._layout.edges.flatMap((edge) => (edge.label ? [{ ...edge.label, height: DAG_EDGE_LABEL_HEIGHT }] : [])),
+      ...this._layout.nodes.map((node) => {
+        const extraTop = badged.has(node.id) ? badgeTop : 0;
+        const extraRight = badged.has(node.id) ? badgeRight : 0;
+        return {
+          left: node.x - node.width / 2,
+          right: node.x + node.width / 2 + extraRight,
+          top: node.y - node.height / 2 - extraTop,
+          bottom: node.y + node.height / 2,
+        };
+      }),
+      ...this._layout.edges.flatMap((edge) =>
+        edge.label
+          ? [{
+              left: edge.label.x - edge.label.width / 2,
+              right: edge.label.x + edge.label.width / 2,
+              top: edge.label.y - DAG_EDGE_LABEL_HEIGHT / 2,
+              bottom: edge.label.y + DAG_EDGE_LABEL_HEIGHT / 2,
+            }]
+          : [],
+      ),
     ];
-    const left = Math.min(...boxes.map((box) => box.x - box.width / 2));
-    const right = Math.max(...boxes.map((box) => box.x + box.width / 2));
-    const top = Math.min(...boxes.map((box) => box.y - box.height / 2));
-    const bottom = Math.max(...boxes.map((box) => box.y + box.height / 2));
+    const left = Math.min(...boxes.map((box) => box.left));
+    const right = Math.max(...boxes.map((box) => box.right));
+    const top = Math.min(...boxes.map((box) => box.top));
+    const bottom = Math.max(...boxes.map((box) => box.bottom));
     const k = this._clamp(
       Math.min(
         1,
@@ -571,13 +714,25 @@ export class DagGraph extends LitElement {
     return CONTROLS.filter((control) => enabled.has(control));
   }
 
+  private _onToolbarSlotChange(event: Event): void {
+    const slot = event.target as HTMLSlotElement;
+    this._hasToolbarSlot = slot.assignedElements({ flatten: true }).length > 0;
+  }
+
   private _renderToolbar() {
+    if (this.isStatic || !this._layout.nodes.length) return nothing;
     const controls = this._controls;
-    if (!controls.length) return nothing;
+    if (!controls.length && !this._hasToolbarSlot) {
+      return html`<slot name="toolbar" hidden @slotchange=${this._onToolbarSlotChange}></slot>`;
+    }
     const vertical = this.direction === "TB";
     const button = (control: string, label: string, icon: SVGTemplateResult, action: () => void) => html`
       <icon-button data-control=${control} label=${label} .icon=${icon} @click=${action}></icon-button>`;
     return html`<div class="toolbar" role="toolbar" aria-label="Graph view">
+      <slot name="toolbar" @slotchange=${this._onToolbarSlotChange}></slot>
+      ${this._hasToolbarSlot && controls.length
+        ? html`<span class="toolbar-divider" aria-hidden="true"></span>`
+        : nothing}
       ${controls.map((control) => {
         switch (control) {
           case "zoom":
@@ -751,6 +906,13 @@ export class DagGraph extends LitElement {
     ];
   }
 
+  /** Returns the node id that holds `tabindex="0"` for roving keyboard focus. */
+  private _rovingNodeId(): string | null {
+    if (this._focusedNode && this._positions.has(this._focusedNode)) return this._focusedNode;
+    if (this.selected && this._positions.has(this.selected)) return this.selected;
+    return this._layout.nodes[0]?.id ?? null;
+  }
+
   private _renderNode(position: DagLayoutNode): SVGTemplateResult {
     const node = this.nodes.find((candidate) => candidate.id === position.id)!;
     const kind = node.kind ? this.kinds[node.kind] : undefined;
@@ -762,9 +924,24 @@ export class DagGraph extends LitElement {
       node.id === this.selected ? "selected" : "",
     ].filter(Boolean).join(" ");
     const left = -position.width / 2;
+    const halfHeight = position.height / 2;
     const offset = kind?.icon ? DAG_LABEL_OFFSET : DAG_LABEL_OFFSET_PLAIN;
-    const name = kind?.label ? `${node.label} (${kind.label})` : node.label;
-    return svg`<g class=${classes} data-id=${node.id} role="button" tabindex="0"
+    const meter = node.meter && Number.isFinite(node.meter.value) ? node.meter : undefined;
+    const sublabelText = meter ? "" : node.sublabel?.trim() || "";
+    const meterTitle = meter?.title?.trim() || meter?.label?.trim() || "";
+    const badgeText = node.badge?.text?.trim() || "";
+    const badgeTitle = node.badge?.title?.trim() || "";
+    const detail = meterTitle || sublabelText;
+    const labelWithDetail = detail ? `${node.label} — ${detail}` : node.label;
+    const baseName = badgeTitle ? `${labelWithDetail}, ${badgeTitle}` : labelWithDetail;
+    const name = kind?.label ? `${baseName} (${kind.label})` : baseName;
+    const badgeStyles = [
+      node.badge?.color?.trim() ? `--_dag-badge-color: ${node.badge.color.trim()}` : "",
+      node.badge?.textColor?.trim() ? `--_dag-badge-text: ${node.badge.textColor.trim()}` : "",
+    ].filter(Boolean).join("; ");
+    const hasSecondRow = Boolean(meter || position.sublabel);
+    const tabIndex = node.id === this._rovingNodeId() ? "0" : "-1";
+    return svg`<g class=${classes} data-id=${node.id} role="button" tabindex=${tabIndex}
       aria-pressed=${node.id === this.selected ? "true" : "false"} aria-label=${name}
       style=${kind?.color ? `--dag-kind-color: ${kind.color}` : nothing}
       transform="translate(${position.x},${position.y})"
@@ -772,14 +949,48 @@ export class DagGraph extends LitElement {
       @keydown=${(event: KeyboardEvent) => this._onNodeKey(event, node.id)}
       @pointerenter=${() => { this._hovered = node.id; }}
       @pointerleave=${() => { this._hovered = null; }}
-      @focus=${() => { this._hovered = node.id; }}
+      @focus=${() => { this._hovered = node.id; this._focusedNode = node.id; }}
       @blur=${() => { this._hovered = null; }}>
       <title>${name}</title>
-      <rect x=${left} y=${-DAG_NODE_HEIGHT / 2} width=${position.width} height=${DAG_NODE_HEIGHT}></rect>
+      <rect x=${left} y=${-halfHeight} width=${position.width} height=${position.height}></rect>
       ${kind?.icon
         ? svg`<g class="icon" transform="translate(${left + 6},${-ICON_SIZE / 2})">${kind.icon(ICON_SIZE)}</g>`
         : nothing}
-      <text class="label" x=${left + offset}>${position.label}</text>
+      ${hasSecondRow
+        ? svg`<text class="label" x=${left + offset} y=${-7}>${position.label}</text>`
+        : svg`<text class="label" x=${left + offset}>${position.label}</text>`}
+      ${meter
+        ? this._renderNodeMeter(meter, left + offset, position.width - offset - METER_RIGHT_PADDING)
+        : position.sublabel
+          ? svg`<text class="sublabel" transform="translate(${left + offset},8) scale(${DAG_SUBLABEL_SCALE})">${position.sublabel}</text>`
+          : nothing}
+      ${badgeText
+        ? svg`<g class="node-badge" style=${badgeStyles || nothing}
+            transform="translate(${position.width / 2 + BADGE_OFFSET_X},${-halfHeight + BADGE_OFFSET_Y})">
+            ${badgeTitle ? svg`<title>${badgeTitle}</title>` : nothing}
+            <circle r=${BADGE_RADIUS}></circle>
+            <text transform="scale(0.66)">${badgeText}</text>
+          </g>`
+        : nothing}
+    </g>`;
+  }
+
+  private _renderNodeMeter(meter: DagNodeMeter, x: number, width: number): SVGTemplateResult {
+    const max = meter.max !== undefined && Number.isFinite(meter.max) && meter.max > 0 ? meter.max : 100;
+    const ratio = Math.min(1, Math.max(0, meter.value / max));
+    const fillWidth = ratio === 0 ? 0 : Math.min(width, Math.max(2, width * ratio));
+    const meterLabel = meter.label?.trim() || "";
+    const color = meter.color?.trim() || "";
+    const top = 8 - METER_HEIGHT / 2;
+    return svg`<g class="node-meter" style=${color ? `--_dag-meter-color: ${color}` : nothing}>
+      ${meter.title?.trim() ? svg`<title>${meter.title.trim()}</title>` : nothing}
+      <rect class="meter-track" x=${x} y=${top} width=${width} height=${METER_HEIGHT}></rect>
+      ${fillWidth > 0
+        ? svg`<rect class="meter-fill" x=${x} y=${top} width=${fillWidth} height=${METER_HEIGHT}></rect>`
+        : nothing}
+      ${meterLabel
+        ? svg`<text class="meter-label" transform="translate(${x + width / 2},8) scale(0.76)">${meterLabel}</text>`
+        : nothing}
     </g>`;
   }
 
@@ -799,7 +1010,14 @@ export class DagGraph extends LitElement {
   }
 
   private _layoutChanged(changed: PropertyValues<this>): boolean {
-    return changed.has("nodes") || changed.has("edges") || changed.has("direction") || changed.has("kinds");
+    return (
+      changed.has("nodes") ||
+      changed.has("edges") ||
+      changed.has("direction") ||
+      changed.has("kinds") ||
+      changed.has("uniformWidth") ||
+      changed.has("maxNodeWidth")
+    );
   }
 
   /** Lays the graph out again, keeping the selected node where it was on screen. */
@@ -810,9 +1028,15 @@ export class DagGraph extends LitElement {
     const inputs = this.nodes.map((node) => ({
       id: node.id,
       label: node.label,
+      sublabel: node.meter ? undefined : node.sublabel,
+      hasMeter: Boolean(node.meter && Number.isFinite(node.meter.value)),
+      meterLabel: node.meter?.label,
       hasIcon: Boolean(node.kind && this.kinds[node.kind]?.icon),
     }));
-    this._layout = layoutDag(inputs, this.edges, this.direction, this._measure);
+    this._layout = layoutDag(inputs, this.edges, this.direction, this._measure, {
+      uniformWidth: this.uniformWidth,
+      maxNodeWidth: this.maxNodeWidth,
+    });
     this._positions = new Map(this._layout.nodes.map((node) => [node.id, node]));
     const directionChanged = this._lastDirection !== null && this._lastDirection !== this.direction;
     this._lastSelected = this.selected;
@@ -919,17 +1143,51 @@ export class DagGraph extends LitElement {
       this._suppressClick = false;
       return;
     }
+    this._focusedNode = id;
     this.selected = id;
     this.dispatchEvent(
       new CustomEvent<DagNodeSelectDetail>("node-select", { detail: { id }, bubbles: true, composed: true }),
     );
   }
 
+  private _focusNodeByIndex(index: number): void {
+    const count = this._layout.nodes.length;
+    if (!count) return;
+    const target = this._layout.nodes[((index % count) + count) % count];
+    this._focusedNode = target.id;
+    void this.updateComplete.then(() => {
+      const nodes = this.shadowRoot?.querySelectorAll<SVGGElement>(".node");
+      const element = nodes ? [...nodes].find((candidate) => candidate.dataset.id === target.id) : undefined;
+      element?.focus();
+    });
+  }
+
   private _onNodeKey(event: KeyboardEvent, id: string): void {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    event.stopPropagation();
-    this._activate(id);
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      event.stopPropagation();
+      this._activate(id);
+      return;
+    }
+    const index = this._layout.nodes.findIndex((candidate) => candidate.id === id);
+    if (index === -1) return;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      event.preventDefault();
+      event.stopPropagation();
+      this._focusNodeByIndex(index + 1);
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      event.preventDefault();
+      event.stopPropagation();
+      this._focusNodeByIndex(index - 1);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      event.stopPropagation();
+      this._focusNodeByIndex(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      event.stopPropagation();
+      this._focusNodeByIndex(this._layout.nodes.length - 1);
+    }
   }
 
   private _onPointerDown(event: PointerEvent): void {

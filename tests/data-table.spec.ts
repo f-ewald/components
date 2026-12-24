@@ -109,5 +109,19 @@ test.describe("data-table", () => {
     const header = table.locator("th").first();
     await expect(header).toHaveCSS("font-weight", "600");
     await expect(header).toHaveCSS("font-size", "12px");
+    await expect(header).toHaveAttribute("scope", "col");
+  });
+
+  test("renders an accessible caption when caption is set", async ({ page }) => {
+    await page.goto("/");
+    const table = page.locator("#table-tasks");
+    await table.evaluate(async (element) => {
+      const dataTable = element as HTMLElement & { caption: string; updateComplete: Promise<boolean> };
+      dataTable.caption = "Active tasks";
+      await dataTable.updateComplete;
+    });
+
+    await expect(table.locator("caption")).toHaveText("Active tasks");
+    await expect(table.getByRole("table", { name: "Active tasks" })).toBeVisible();
   });
 });

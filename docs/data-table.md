@@ -56,6 +56,7 @@ import "@f-ewald/components/data-table.js";
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `columns` | _(JS property only)_ | `DataTableColumn[]` | `[]` | Column headers, in display order. |
+| `caption` | `caption` | `string` | `""` | Accessible caption naming the table for screen readers (visually hidden when a heading sits above). |
 | `rows` | _(JS property only)_ | `unknown[]` | `[]` | Row data; opaque to this component beyond what `renderCell` does with it. |
 | `rowKey` | _(JS property only)_ | `(row: unknown, index: number) => string | number` | `—` | Stable identity for `rows[i]`, used as the repeat-directive key. Defaults to the row's index. |
 | `renderCell` | _(JS property only)_ | `(row: unknown, key: string) => unknown` | `—` | Produces a cell's rendered content for `row`/`column.key`. Default: `row[key]`. |

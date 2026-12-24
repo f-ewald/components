@@ -1,7 +1,11 @@
 import { Graph, layout } from "@dagrejs/dagre";
 
-/** Height of every node card, in pixels. */
+/** Height of a single-line node card, in pixels. */
 export const DAG_NODE_HEIGHT = 24;
+/** Height of a two-line node card (with a `sublabel`), in pixels. */
+export const DAG_NODE_SUBLABEL_HEIGHT = 38;
+/** Scale factor applied to a node's secondary `sublabel` text relative to the primary label. */
+export const DAG_SUBLABEL_SCALE = 0.88;
 /** Space before a node's label: left padding, 14px icon, and gap. */
 export const DAG_LABEL_OFFSET = 26;
 /** Space before a node's label when it has no icon. */
@@ -9,6 +13,8 @@ export const DAG_LABEL_OFFSET_PLAIN = 8;
 const LABEL_PADDING_END = 10;
 /** Narrowest node card, in pixels. */
 export const DAG_MIN_NODE_WIDTH = 48;
+/** Narrowest node card when it displays an inline horizontal meter, in pixels. */
+export const DAG_MIN_METER_NODE_WIDTH = 112;
 /** Widest node card, in pixels; longer labels are shortened with an ellipsis. */
 export const DAG_MAX_NODE_WIDTH = 200;
 /** Height of an edge label's box, in pixels. */
@@ -40,15 +46,23 @@ export interface DagPoint {
 export interface DagLayoutInput {
   id: string;
   label: string;
+  /** Optional second line shown below `label` in lighter text. */
+  sublabel?: string;
+  /** Whether the node displays an inline horizontal meter on the second row. */
+  hasMeter?: boolean;
+  /** Optional centered label on the meter, used to guarantee enough bar width. */
+  meterLabel?: string;
   /** Whether the node shows an icon before its label. */
   hasIcon: boolean;
 }
 
-/** A positioned node: centered at `(x, y)` and sized to its (possibly shortened) label. */
+/** A positioned node: centered at `(x, y)` and sized to its (possibly shortened) label and optional sublabel. */
 export interface DagLayoutNode extends DagPoint {
   id: string;
   width: number;
+  height: number;
   label: string;
+  sublabel?: string;
 }
 
 /** One edge to lay out; a `label` gets room of its own between the two nodes. */
@@ -80,6 +94,14 @@ export interface DagLayout {
   edges: DagLayoutEdge[];
 }
 
+/** Optional sizing rules for `layoutDag`. */
+export interface DagLayoutOptions {
+  /** Draws every node at the widest node's width (capped at `maxNodeWidth`), keeping height dynamic. */
+  uniformWidth?: boolean;
+  /** Maximum node width in pixels (at least `DAG_MIN_NODE_WIDTH`); defaults to `DAG_MAX_NODE_WIDTH`. */
+  maxNodeWidth?: number;
+}
+
 /** Shortens `text` with an ellipsis until it fits `maxWidth`. */
 export function fitLabel(text: string, maxWidth: number, measure: MeasureText): string {
   if (measure(text) <= maxWidth) return text;
@@ -88,11 +110,32 @@ export function fitLabel(text: string, maxWidth: number, measure: MeasureText): 
   return text.slice(0, end) + ELLIPSIS;
 }
 
-function nodeSize(node: DagLayoutInput, measure: MeasureText): { label: string; width: number } {
+function nodeSize(
+  node: DagLayoutInput,
+  measure: MeasureText,
+  maxNodeWidth: number,
+): { label: string; sublabel?: string; width: number; height: number } {
   const offset = node.hasIcon ? DAG_LABEL_OFFSET : DAG_LABEL_OFFSET_PLAIN;
-  const label = fitLabel(node.label, DAG_MAX_NODE_WIDTH - offset - LABEL_PADDING_END, measure);
-  const width = Math.ceil(offset + measure(label) + LABEL_PADDING_END);
-  return { label, width: Math.min(DAG_MAX_NODE_WIDTH, Math.max(DAG_MIN_NODE_WIDTH, width)) };
+  const maxTextWidth = Math.max(1, maxNodeWidth - offset - LABEL_PADDING_END);
+  const label = fitLabel(node.label, maxTextWidth, measure);
+  const sublabelText = node.sublabel?.trim() || "";
+  const sublabel = sublabelText ? fitLabel(sublabelText, maxTextWidth / DAG_SUBLABEL_SCALE, measure) : undefined;
+  const hasSecondRow = Boolean(sublabel || node.hasMeter);
+  const minWidth = Math.min(maxNodeWidth, node.hasMeter ? DAG_MIN_METER_NODE_WIDTH : DAG_MIN_NODE_WIDTH);
+  const meterLabelText = node.hasMeter ? node.meterLabel?.trim() || "" : "";
+  const meterLabelWidth = meterLabelText ? measure(meterLabelText) * 0.76 + 12 : 0;
+  const textWidth = Math.max(
+    measure(label),
+    sublabel ? measure(sublabel) * DAG_SUBLABEL_SCALE : 0,
+    meterLabelWidth,
+  );
+  const width = Math.ceil(offset + textWidth + LABEL_PADDING_END);
+  return {
+    label,
+    ...(sublabel ? { sublabel } : {}),
+    width: Math.min(maxNodeWidth, Math.max(minWidth, width)),
+    height: hasSecondRow ? DAG_NODE_SUBLABEL_HEIGHT : DAG_NODE_HEIGHT,
+  };
 }
 
 function edgeLabelSize(text: string, measure: MeasureText): { text: string; width: number } {
@@ -113,8 +156,13 @@ export function layoutDag(
   edges: DagLayoutEdgeInput[],
   direction: DagDirection = "LR",
   measure: MeasureText = approximateTextWidth,
+  options: DagLayoutOptions = {},
 ): DagLayout {
   if (nodes.length === 0) return { nodes: [], edges: [] };
+  const maxNodeWidth =
+    typeof options.maxNodeWidth === "number" && Number.isFinite(options.maxNodeWidth)
+      ? Math.max(DAG_MIN_NODE_WIDTH, options.maxNodeWidth)
+      : DAG_MAX_NODE_WIDTH;
   const graph = new Graph();
   graph.setGraph({
     rankdir: direction,
@@ -126,9 +174,16 @@ export function layoutDag(
   });
   graph.setDefaultEdgeLabel(() => ({}));
   const sorted = [...nodes].sort((a, b) => a.id.localeCompare(b.id));
-  const sizes = new Map(sorted.map((node) => [node.id, nodeSize(node, measure)]));
+  const sizes = new Map(sorted.map((node) => [node.id, nodeSize(node, measure, maxNodeWidth)]));
+  if (options.uniformWidth) {
+    const sharedWidth = Math.max(...[...sizes.values()].map((size) => size.width));
+    for (const size of sizes.values()) {
+      size.width = sharedWidth;
+    }
+  }
   for (const node of sorted) {
-    graph.setNode(node.id, { width: sizes.get(node.id)!.width, height: DAG_NODE_HEIGHT });
+    const size = sizes.get(node.id)!;
+    graph.setNode(node.id, { width: size.width, height: size.height });
   }
   const known = new Set(sizes.keys());
   const unique = new Map(

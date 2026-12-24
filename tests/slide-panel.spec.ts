@@ -116,4 +116,16 @@ test.describe("slide-panel", () => {
     await expect(close).toHaveCSS("height", "32px");
     await expect(close).toHaveCSS("border-radius", "4px");
   });
+
+  test("restores focus to the opening trigger when closed", async ({ page }) => {
+    await page.goto("/");
+    const trigger = page.locator("#panel-open");
+    await trigger.focus();
+    await trigger.click();
+    await expect(page.locator("#panel-demo .close-btn")).toBeFocused();
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#panel-demo").getByRole("dialog")).not.toBeVisible();
+    await expect(trigger).toBeFocused();
+  });
 });

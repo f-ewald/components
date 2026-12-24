@@ -65,6 +65,8 @@ import "@f-ewald/components/dag-graph.js";
 | `legend` | `legend` | `boolean` | `false` | Shows a legend of `kinds` below the graph. |
 | `controls` | `controls` | `string` | `"zoom fit center"` | Space-separated toolbar controls to show: any of `zoom`, `fit`, `center`, and `direction`, in that order. An empty value hides the toolbar. |
 | `isStatic` | `static` | `boolean` | `false` | Presents a static picture: always fitted, with panning, zooming, and the toolbar turned off. |
+| `uniformWidth` | `uniform-width` | `boolean` | `false` | Draws every node at the widest node's width (up to `maxNodeWidth`) while keeping node heights dynamic. |
+| `maxNodeWidth` | `max-node-width` | `unknown` | `DAG_MAX_NODE_WIDTH` | Maximum width of a node card, in pixels (at least `48`); defaults to `200`. |
 
 ## Events
 
@@ -94,6 +96,7 @@ _None._
 | `--ui-font-size` |
 | `--ui-font-size-sm` |
 | `--ui-font-size-xs` |
+| `--ui-font-weight-semibold` |
 | `--ui-primary` |
 | `--ui-radius` |
 | `--ui-radius-sm` |

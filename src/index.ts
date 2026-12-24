@@ -89,7 +89,9 @@ export {
   type DagDirectionChangeDetail,
   type DagEdge,
   type DagNode,
+  type DagNodeBadge,
   type DagNodeKind,
+  type DagNodeMeter,
   type DagNodeSelectDetail,
 } from "./dag-graph.js";
 export {

@@ -9704,6 +9704,10 @@
             {
               "description": "Shown when there are no nodes.",
               "name": "empty"
+            },
+            {
+              "description": "Extra controls placed at the start of the top-right graph toolbar.",
+              "name": "toolbar"
             }
           ],
           "members": [
@@ -9803,6 +9807,25 @@
             },
             {
               "kind": "field",
+              "name": "uniformWidth",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Draws every node at the widest node's width (up to `maxNodeWidth`) while keeping node heights dynamic.",
+              "attribute": "uniform-width",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "maxNodeWidth",
+              "default": "DAG_MAX_NODE_WIDTH",
+              "description": "Maximum width of a node card, in pixels (at least `48`); defaults to `200`.",
+              "attribute": "max-node-width",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "_view",
               "type": {
                 "text": "View"
@@ -9821,7 +9844,25 @@
             },
             {
               "kind": "field",
+              "name": "_focusedNode",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
               "name": "_panning",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "_hasToolbarSlot",
               "type": {
                 "text": "boolean"
               },
@@ -9991,6 +10032,24 @@
             },
             {
               "kind": "method",
+              "name": "_onToolbarSlotChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "_renderToolbar",
               "privacy": "private"
             },
@@ -10097,6 +10156,17 @@
             },
             {
               "kind": "method",
+              "name": "_rovingNodeId",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string | null"
+                }
+              },
+              "description": "Returns the node id that holds `tabindex=\"0\"` for roving keyboard focus."
+            },
+            {
+              "kind": "method",
               "name": "_renderNode",
               "privacy": "private",
               "return": {
@@ -10109,6 +10179,36 @@
                   "name": "position",
                   "type": {
                     "text": "DagLayoutNode"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_renderNodeMeter",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "SVGTemplateResult"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "meter",
+                  "type": {
+                    "text": "DagNodeMeter"
+                  }
+                },
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "width",
+                  "type": {
+                    "text": "number"
                   }
                 }
               ]
@@ -10318,6 +10418,24 @@
             },
             {
               "kind": "method",
+              "name": "_focusNodeByIndex",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "_onNodeKey",
               "privacy": "private",
               "return": {
@@ -10520,6 +10638,21 @@
               "default": "false",
               "description": "Presents a static picture: always fitted, with panning, zooming, and the toolbar turned off.",
               "fieldName": "isStatic"
+            },
+            {
+              "name": "uniform-width",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Draws every node at the widest node's width (up to `maxNodeWidth`) while keeping node heights dynamic.",
+              "fieldName": "uniformWidth"
+            },
+            {
+              "name": "max-node-width",
+              "default": "DAG_MAX_NODE_WIDTH",
+              "description": "Maximum width of a node card, in pixels (at least `48`); defaults to `200`.",
+              "fieldName": "maxNodeWidth"
             }
           ],
           "superclass": {
@@ -10574,6 +10707,16 @@
               },
               "default": "[]",
               "description": "Column headers, in display order."
+            },
+            {
+              "kind": "field",
+              "name": "caption",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Accessible caption naming the table for screen readers (visually hidden when a heading sits above).",
+              "attribute": "caption"
             },
             {
               "kind": "field",
@@ -10701,6 +10844,17 @@
                   }
                 }
               ]
+            }
+          ],
+          "attributes": [
+            {
+              "name": "caption",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Accessible caption naming the table for screen readers (visually hidden when a heading sits above).",
+              "fieldName": "caption"
             }
           ],
           "superclass": {
@@ -18552,9 +18706,25 @@
         },
         {
           "kind": "js",
+          "name": "DagNodeBadge",
+          "declaration": {
+            "name": "DagNodeBadge",
+            "module": "./dag-graph.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DagNodeKind",
           "declaration": {
             "name": "DagNodeKind",
+            "module": "./dag-graph.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DagNodeMeter",
+          "declaration": {
+            "name": "DagNodeMeter",
             "module": "./dag-graph.js"
           }
         },
@@ -29312,6 +29482,25 @@
               "privacy": "private"
             },
             {
+              "kind": "field",
+              "name": "#previousFocus",
+              "privacy": "private",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "method",
+              "name": "_deepActiveElement",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement | null"
+                }
+              }
+            },
+            {
               "kind": "method",
               "name": "_close",
               "privacy": "private"
@@ -32574,6 +32763,25 @@
               "attribute": "busy"
             },
             {
+              "kind": "field",
+              "name": "expanded",
+              "type": {
+                "text": "boolean | null"
+              },
+              "default": "null",
+              "description": "Optional `aria-expanded` state forwarded to the inner `<button>` for disclosure triggers."
+            },
+            {
+              "kind": "field",
+              "name": "haspopup",
+              "type": {
+                "text": "string | null"
+              },
+              "default": "null",
+              "description": "Optional `aria-haspopup` value forwarded to the inner `<button>` (e.g. `\"dialog\"`, `\"menu\"`).",
+              "attribute": "haspopup"
+            },
+            {
               "kind": "method",
               "name": "_onClick",
               "privacy": "private",
@@ -32666,6 +32874,15 @@
               "default": "false",
               "description": "Shows a spinner in place of the icon slot and disables the control.",
               "fieldName": "busy"
+            },
+            {
+              "name": "haspopup",
+              "type": {
+                "text": "string | null"
+              },
+              "default": "null",
+              "description": "Optional `aria-haspopup` value forwarded to the inner `<button>` (e.g. `\"dialog\"`, `\"menu\"`).",
+              "fieldName": "haspopup"
             }
           ],
           "superclass": {
@@ -35569,7 +35786,25 @@
             "text": "number"
           },
           "default": "24",
-          "description": "Height of every node card, in pixels."
+          "description": "Height of a single-line node card, in pixels."
+        },
+        {
+          "kind": "variable",
+          "name": "DAG_NODE_SUBLABEL_HEIGHT",
+          "type": {
+            "text": "number"
+          },
+          "default": "38",
+          "description": "Height of a two-line node card (with a `sublabel`), in pixels."
+        },
+        {
+          "kind": "variable",
+          "name": "DAG_SUBLABEL_SCALE",
+          "type": {
+            "text": "number"
+          },
+          "default": "0.88",
+          "description": "Scale factor applied to a node's secondary `sublabel` text relative to the primary label."
         },
         {
           "kind": "variable",
@@ -35597,6 +35832,15 @@
           },
           "default": "48",
           "description": "Narrowest node card, in pixels."
+        },
+        {
+          "kind": "variable",
+          "name": "DAG_MIN_METER_NODE_WIDTH",
+          "type": {
+            "text": "number"
+          },
+          "default": "112",
+          "description": "Narrowest node card when it displays an inline horizontal meter, in pixels."
         },
         {
           "kind": "variable",
@@ -35708,6 +35952,13 @@
               "type": {
                 "text": "MeasureText"
               }
+            },
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "DagLayoutOptions"
+              }
             }
           ],
           "description": "Lays out a directed graph in layers (Sugiyama-style, via dagre) so every edge points along `direction`.\n\nCycles are broken only to assign layers: every edge is returned, and the ones that close a cycle are marked\n`backward`. Edges whose endpoints are not both in `nodes`, self-edges, and duplicates are ignored (the last\nduplicate wins). Labeled edges reserve room for their label midway along the edge. The result does not depend\non input order."
@@ -35719,6 +35970,22 @@
           "name": "DAG_NODE_HEIGHT",
           "declaration": {
             "name": "DAG_NODE_HEIGHT",
+            "module": "src/utils/dag-layout.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DAG_NODE_SUBLABEL_HEIGHT",
+          "declaration": {
+            "name": "DAG_NODE_SUBLABEL_HEIGHT",
+            "module": "src/utils/dag-layout.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DAG_SUBLABEL_SCALE",
+          "declaration": {
+            "name": "DAG_SUBLABEL_SCALE",
             "module": "src/utils/dag-layout.ts"
           }
         },
@@ -35743,6 +36010,14 @@
           "name": "DAG_MIN_NODE_WIDTH",
           "declaration": {
             "name": "DAG_MIN_NODE_WIDTH",
+            "module": "src/utils/dag-layout.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DAG_MIN_METER_NODE_WIDTH",
+          "declaration": {
+            "name": "DAG_MIN_METER_NODE_WIDTH",
             "module": "src/utils/dag-layout.ts"
           }
         },

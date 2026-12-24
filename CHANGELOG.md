@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `dag-graph`, `data-table`, `slide-panel`, and `ui-button` (1.62.0): `<dag-graph>` adds optional node corner
+  badges (`DagNodeBadge`), second-row `sublabel` and inline horizontal `meter` bars (`DagNodeMeter`),
+  `uniform-width` and `max-node-width` layout options, a `<slot name="toolbar">` for custom graph controls,
+  roving `tabindex` with arrow/`Home`/`End` node traversal, and forced-colors styles for badges, meters, and
+  highlighted nodes; `<data-table>` adds `scope="col"` on headers and an optional `caption` property;
+  `<slide-panel>` restores focus to the opening trigger when closed; `<ui-button>` forwards optional `expanded`
+  and `haspopup` properties to its inner `<button>`.
+
 - Accessibility improvements (1.61.0): `<range-slider>` now delegates focus (`delegatesFocus: true`) and forwards
   optional `label` (`aria-label`) and `value-text` (`aria-valuetext`) to its shadow `<input type="range">`;
   `<photo-gallery>` adds optional localization attributes (`label`, `previous-label`, `next-label`, `indicators-label`,

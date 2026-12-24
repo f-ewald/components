@@ -129,4 +129,29 @@ test.describe("ui-button", () => {
       ]);
     expect(animations).toEqual(["none", "none"]);
   });
+
+  test("forwards expanded and haspopup to the inner button", async ({ page }) => {
+    await page.goto("/");
+    const button = page.locator("#button-primary");
+    await button.evaluate(async (element) => {
+      const uiButton = element as HTMLElement & {
+        expanded: boolean | null;
+        haspopup: string | null;
+        updateComplete: Promise<boolean>;
+      };
+      uiButton.haspopup = "dialog";
+      uiButton.expanded = false;
+      await uiButton.updateComplete;
+    });
+    const inner = button.locator("button.btn");
+    await expect(inner).toHaveAttribute("aria-haspopup", "dialog");
+    await expect(inner).toHaveAttribute("aria-expanded", "false");
+
+    await button.evaluate(async (element) => {
+      const uiButton = element as HTMLElement & { expanded: boolean | null; updateComplete: Promise<boolean> };
+      uiButton.expanded = true;
+      await uiButton.updateComplete;
+    });
+    await expect(inner).toHaveAttribute("aria-expanded", "true");
+  });
 });

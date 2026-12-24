@@ -86,7 +86,8 @@ export class DataTable extends LitElement {
       td:first-child {
         position: relative;
       }
-      .row-link {
+      .row-link,
+      .sr-only {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -117,6 +118,8 @@ export class DataTable extends LitElement {
 
   /** Column headers, in display order. */
   @property({ attribute: false }) columns: DataTableColumn[] = [];
+  /** Accessible caption naming the table for screen readers (visually hidden when a heading sits above). */
+  @property() caption = "";
   /** Row data; opaque to this component beyond what `renderCell` does with it. */
   @property({ attribute: false }) rows: unknown[] = [];
   /** Stable identity for `rows[i]`, used as the repeat-directive key. Defaults to the row's index. */
@@ -167,10 +170,11 @@ export class DataTable extends LitElement {
   override render() {
     return html`
       <table>
+        ${this.caption ? html`<caption class="sr-only">${this.caption}</caption>` : nothing}
         <thead>
           <tr>
             ${this.columns.map(
-              (c) => html`<th class=${this.#alignClass(c)}>
+              (c) => html`<th scope="col" class=${this.#alignClass(c)}>
                 ${c.icon
                   ? html`<span class="header"
                       ><span class="header-icon" aria-hidden="true">${c.icon}</span>${c.label}</span

@@ -313,6 +313,131 @@ test.describe("dag-graph", () => {
     await expect(edge).toHaveAttribute("marker-end", "url(#arrow-highlighted)");
   });
 
+  test("node badge renders a circular corner badge with custom color and tooltip", async ({ page }) => {
+    const graph = await openDemo(page);
+    await graph.evaluate((element: HTMLElement & { nodes: Array<Record<string, unknown>> }) => {
+      element.nodes = element.nodes.map((node) => {
+        if (node.id === "api-gateway") {
+          return { ...node, badge: { text: "0", color: "#dc2626", title: "Ring 0" } };
+        }
+        if (node.id === "auth-lib") {
+          return { ...node, badge: { text: "2" } };
+        }
+        return node;
+      });
+    });
+
+    const gateway = graph.locator('.node[data-id="api-gateway"]');
+    const badge = gateway.locator(".node-badge");
+    await expect(badge).toHaveCount(1);
+    await expect(badge.locator("text")).toHaveText("0");
+    await expect(badge.locator("circle")).toHaveCSS("fill", "rgb(220, 38, 38)");
+    await expect(badge.locator("title")).toHaveText("Ring 0");
+    await expect(gateway).toHaveAttribute("aria-label", "api-gateway, Ring 0 (Service)");
+
+    const authBadge = graph.locator('.node[data-id="auth-lib"] .node-badge');
+    await expect(authBadge).toHaveCount(1);
+    await expect(authBadge.locator("text")).toHaveText("2");
+    await expect(graph.locator('.node[data-id="config-lib"] .node-badge')).toHaveCount(0);
+  });
+
+  test("node sublabel renders a second row in lighter text and grows the node height", async ({ page }) => {
+    const graph = await openDemo(page);
+    await graph.evaluate((element: HTMLElement & { nodes: Array<Record<string, unknown>> }) => {
+      element.nodes = element.nodes.map((node) =>
+        node.id === "auth-lib" ? { ...node, sublabel: "2× → +12 ms p99 (+15%)" } : node,
+      );
+    });
+
+    const auth = graph.locator('.node[data-id="auth-lib"]');
+    await expect(auth.locator(".sublabel")).toHaveText("2× → +12 ms p99 (+15%)");
+    await expect(auth.locator("rect")).toHaveAttribute("height", "38");
+    await expect(auth).toHaveAttribute("aria-label", "auth-lib — 2× → +12 ms p99 (+15%) (Library)");
+    await expect(graph.locator('.node[data-id="config-lib"] rect')).toHaveAttribute("height", "24");
+    await expect(graph.locator('.node[data-id="config-lib"] .sublabel')).toHaveCount(0);
+  });
+
+  test("node meter renders an inline horizontal bar with outlined label and grows node height", async ({ page }) => {
+    const graph = await openDemo(page);
+    await graph.evaluate((element: HTMLElement & { nodes: Array<Record<string, unknown>> }) => {
+      element.nodes = element.nodes.map((node) =>
+        node.id === "auth-lib"
+          ? {
+              ...node,
+              meter: { value: 38.4, max: 100, label: "+39%", color: "#0d9488", title: "If 2× slower: +38.4%" },
+            }
+          : node,
+      );
+    });
+
+    const auth = graph.locator('.node[data-id="auth-lib"]');
+    const meter = auth.locator(".node-meter");
+    await expect(meter).toHaveCount(1);
+    await expect(auth.locator("rect").first()).toHaveAttribute("height", "38");
+    await expect(meter.locator(".meter-label")).toHaveText("+39%");
+    await expect(meter.locator(".meter-fill")).toHaveCSS("fill", "rgb(13, 148, 136)");
+    const trackWidth = Number(await meter.locator(".meter-track").getAttribute("width"));
+    const fillWidth = Number(await meter.locator(".meter-fill").getAttribute("width"));
+    expect(fillWidth / trackWidth).toBeCloseTo(0.384, 2);
+    await expect(auth).toHaveAttribute("aria-label", "auth-lib — If 2× slower: +38.4% (Library)");
+  });
+
+  test("uniform-width matches every node to the widest label up to max-node-width while keeping height dynamic", async ({
+    page,
+  }) => {
+    const graph = await openDemo(page);
+    await graph.evaluate((element: HTMLElement & {
+      uniformWidth: boolean;
+      maxNodeWidth: number;
+      nodes: Array<Record<string, unknown>>;
+    }) => {
+      element.uniformWidth = true;
+      element.maxNodeWidth = 140;
+      element.nodes = element.nodes.map((node) =>
+        node.id === "auth-lib" ? { ...node, meter: { value: 50, max: 100, label: "+50%" } } : node,
+      );
+    });
+
+    const widths = await graph.locator(".node > rect").evaluateAll((rects) =>
+      rects.map((rect) => Number(rect.getAttribute("width"))),
+    );
+    expect(new Set(widths).size).toBe(1);
+    expect(widths[0]).toBeLessThanOrEqual(140);
+    await expect(graph.locator('.node[data-id="auth-lib"] > rect')).toHaveAttribute("height", "38");
+    await expect(graph.locator('.node[data-id="config-lib"] > rect')).toHaveAttribute("height", "24");
+  });
+
+  test("toolbar slot renders custom controls alongside built-in controls with a divider", async ({ page }) => {
+    const graph = await openDemo(page);
+    await expect(graph.locator(".toolbar-divider")).toHaveCount(0);
+
+    await graph.evaluate((element: HTMLElement) => {
+      const button = document.createElement("button");
+      button.slot = "toolbar";
+      button.textContent = "p99";
+      element.append(button);
+    });
+
+    await expect(graph.locator(".toolbar-divider")).toHaveCount(1);
+    await expect(graph.locator('button[slot="toolbar"]')).toBeVisible();
+  });
+
+  test("nodes use roving tabindex and arrow keys move focus between nodes", async ({ page }) => {
+    const graph = await openDemo(page);
+    await expect(graph.locator('.node[tabindex="0"]')).toHaveCount(1);
+    await expect(graph.locator('.node[data-id="api-gateway"]')).toHaveAttribute("tabindex", "0");
+
+    const gateway = graph.locator('.node[data-id="api-gateway"]');
+    await gateway.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(graph.locator('.node[tabindex="0"]')).toHaveCount(1);
+    await expect(gateway).toHaveAttribute("tabindex", "-1");
+    await page.keyboard.press("Home");
+    await expect(graph.locator(".node").first()).toHaveAttribute("tabindex", "0");
+    await page.keyboard.press("End");
+    await expect(graph.locator(".node").last()).toHaveAttribute("tabindex", "0");
+  });
+
   test("shows the empty slot when there are no nodes", async ({ page }) => {
     await page.goto("/#dag-graph");
     const empty = page.locator("#dag-empty");

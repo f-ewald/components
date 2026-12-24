@@ -168,6 +168,15 @@ export class SlidePanel extends LitElement {
   ];
 
   @query("dialog") private _dialog!: HTMLDialogElement;
+  #previousFocus: HTMLElement | null = null;
+
+  private _deepActiveElement(): HTMLElement | null {
+    let active: Element | null = document.activeElement;
+    while (active?.shadowRoot?.activeElement) {
+      active = active.shadowRoot.activeElement;
+    }
+    return active instanceof HTMLElement ? active : null;
+  }
 
   private _close() {
     this.dispatchEvent(new CustomEvent("panel-close", { bubbles: true, composed: true }));
@@ -181,6 +190,7 @@ export class SlidePanel extends LitElement {
   protected override updated(changed: PropertyValues): void {
     if (!changed.has("open")) return;
     if (this.open) {
+      this.#previousFocus = this._deepActiveElement();
       activateLayer(this);
       window.addEventListener("keydown", this._onWindowKeydown);
       if (!this._dialog.open) this._dialog.show();
@@ -190,6 +200,9 @@ export class SlidePanel extends LitElement {
     deactivateLayer(this);
     window.removeEventListener("keydown", this._onWindowKeydown);
     if (this._dialog.open) this._dialog.close();
+    const opener = this.#previousFocus;
+    this.#previousFocus = null;
+    if (opener?.isConnected) opener.focus();
   }
 
   override disconnectedCallback(): void {
